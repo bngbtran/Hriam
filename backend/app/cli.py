@@ -5,6 +5,8 @@
     python -m app.cli import-dictionary           # nhập từ điển nguồn vào Master Lexicon (nghĩa ở trạng thái đã duyệt)
     python -m app.cli create-admin --username admin --display-name "Quản trị"   # hỏi mật khẩu
     python -m app.cli grant --username lan --role language_expert
+    python -m app.cli import-clips                # nhập clip giọng nói chờ duyệt (data/speech/tts/manifest.jsonl)
+    python -m app.cli export-clips                # xuất clip đã duyệt để train TTS
     python -m app.cli setup                       # migrate + seed + import-dictionary
 """
 from __future__ import annotations
@@ -46,6 +48,14 @@ def import_dictionary() -> None:
     print("Nhập từ điển:", json.dumps(report, ensure_ascii=False))
 
 
+def clip_command(name: str) -> None:
+    from .services import clips
+    with SessionLocal() as db:
+        report = clips.import_manifest(db) if name == "import-clips" else clips.export_dataset(db)
+        db.commit()
+    print(json.dumps(report, ensure_ascii=False))
+
+
 def create_admin(username: str, display_name: str) -> None:
     from .models import User
     from .services import accounts
@@ -76,7 +86,7 @@ def grant(username: str, role: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="cmd", required=True)
-    for name in ("migrate", "seed", "import-dictionary", "setup"):
+    for name in ("migrate", "seed", "import-dictionary", "import-clips", "export-clips", "setup"):
         sub.add_parser(name)
     p = sub.add_parser("create-admin")
     p.add_argument("--username", required=True)
@@ -86,6 +96,8 @@ def main() -> None:
     p.add_argument("--role", required=True,
                    choices=["user", "trusted_contributor", "language_expert", "moderator", "admin"])
     args = parser.parse_args()
+    if args.cmd in ("import-clips", "export-clips"):
+        clip_command(args.cmd)
     if args.cmd in ("migrate", "setup"):
         migrate()
     if args.cmd in ("seed", "setup"):

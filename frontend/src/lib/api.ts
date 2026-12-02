@@ -26,7 +26,7 @@ export async function refreshSession(): Promise<boolean> {
   return refreshing;
 }
 
-type Opts = { method?: string; body?: unknown; idempotent?: boolean; query?: Record<string, string | number | undefined | null> };
+type Opts = { method?: string; body?: unknown; raw?: Blob; idempotent?: boolean; query?: Record<string, string | number | undefined | null> };
 
 export async function request<T>(path: string, opts: Opts = {}, retry = true): Promise<Envelope<T>> {
   const url = new URL(`${BASE}/api/v1${path}`, window.location.origin);
@@ -35,11 +35,12 @@ export async function request<T>(path: string, opts: Opts = {}, retry = true): P
   const token = useAuth.getState().token;
   if (token) headers.Authorization = `Bearer ${token}`;
   if (opts.body !== undefined) headers["Content-Type"] = "application/json";
+  if (opts.raw) headers["Content-Type"] = opts.raw.type;
   if (opts.idempotent) headers["Idempotency-Key"] = crypto.randomUUID();
   let res: Response;
   try {
     res = await fetch(url, { method: opts.method ?? "GET", headers, credentials: "include",
-      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined });
+      body: opts.raw ?? (opts.body !== undefined ? JSON.stringify(opts.body) : undefined) });
   } catch {
     throw new ApiError(0, "NETWORK", "Không kết nối được máy chủ. Kiểm tra mạng hoặc thử lại sau.");
   }
@@ -57,6 +58,16 @@ export const api = {
   page: <T>(path: string, query?: Opts["query"]) => request<T>(path, { query }),
   post: <T>(path: string, body?: unknown, idempotent = false) => request<T>(path, { method: "POST", body: body ?? {}, idempotent }).then((r) => r.data),
   patch: <T>(path: string, body: unknown) => request<T>(path, { method: "PATCH", body }).then((r) => r.data),
+  /** Gửi một file (âm thanh) làm thân request. */
+  upload: <T>(path: string, raw: Blob) => request<T>(path, { method: "POST", raw }).then((r) => r.data),
+  /** Tải file cần đăng nhập (thẻ <audio> không gửi được token). */
+  blob: async (path: string): Promise<Blob> => {
+    const get = () => fetch(apiUrl(path), { headers: { Authorization: `Bearer ${useAuth.getState().token ?? ""}` }, credentials: "include" });
+    let res = await get();
+    if (res.status === 401 && await refreshSession()) res = await get();
+    if (!res.ok) throw new ApiError(res.status, "FILE", "Không tải được file.");
+    return res.blob();
+  },
   put: <T>(path: string, body: unknown) => request<T>(path, { method: "PUT", body }).then((r) => r.data),
   del: <T>(path: string) => request<T>(path, { method: "DELETE" }).then((r) => r.data),
 };

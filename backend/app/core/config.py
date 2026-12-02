@@ -57,6 +57,8 @@ class Settings:
     # Đọc chữ Ê Đê (scripts/ede_tts.py): cách đọc luôn có; âm thanh cần mô hình TTS (tải từ Hugging Face lần đầu)
     tts_enabled: bool = _env("TTS_ENABLED", "true").lower() == "true"
     tts_rate: float = float(_env("TTS_RATE", "0.85"))
+    # Giọng đọc: thư mục mô hình đã fine-tune hoặc repo Hugging Face. Trống: models/tts-ede nếu có, không thì giọng Ba Na
+    tts_model: str = _env("TTS_MODEL", "")
     tts_preload: bool = _env("TTS_PRELOAD", "false").lower() == "true"  # nạp sẵn khi khởi động (lần đầu mất ~45 s)
     max_tts_chars: int = int(_env("MAX_TTS_CHARS", "300"))
     # Gemini (tuỳ chọn, gửi văn bản ra ngoài). MT_PROVIDER: local | auto (local trước, lỗi/thiếu thì Gemini) | gemini
@@ -66,6 +68,19 @@ class Settings:
     gemini_timeout_ms: int = int(_env("GEMINI_TIMEOUT_MS", "30000"))
     # Mức "suy nghĩ" của Gemini: minimal | low | medium | high. Để trống = mặc định của model. Thấp hơn thì nhanh hơn.
     gemini_thinking_level: str = _env("GEMINI_THINKING_LEVEL", "")
+    # Nghe tiếng Ê Đê (scripts/ede_ctc.py): chọn câu khớp nhất trong từ điển, không ghi lại được câu bất kỳ
+    asr_enabled: bool = _env("ASR_ENABLED", "true").lower() == "true"
+    asr_preload: bool = _env("ASR_PRELOAD", "false").lower() == "true"
+    max_audio_seconds: int = int(_env("MAX_AUDIO_SECONDS", "15"))
+    # LLM cho trợ lý và gợi ý từ đồng nghĩa: API tương thích OpenAI. Trống mà có GEMINI_API_KEY thì dùng Gemini
+    llm_base_url: str = _env("LLM_BASE_URL", "https://api.openai.com/v1")
+    llm_api_key: str = _env("LLM_API_KEY", "")
+    llm_model: str = _env("LLM_MODEL", "")
+    llm_timeout_s: float = float(_env("LLM_TIMEOUT_S", "20"))
+    # Langfuse tự host (tuỳ chọn): để trống thì chỉ lưu truy vết trong bảng agent_turns
+    langfuse_host: str = _env("LANGFUSE_HOST", "")
+    langfuse_public_key: str = _env("LANGFUSE_PUBLIC_KEY", "")
+    langfuse_secret_key: str = _env("LANGFUSE_SECRET_KEY", "")
     moderation_policy_version: str = _env("MODERATION_POLICY_VERSION", "2026.11-rules-v1")
 
 

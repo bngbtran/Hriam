@@ -213,3 +213,28 @@ class RequestPhoneCodeIn(BaseModel):
 class VerifyPhoneCodeIn(BaseModel):
     code: str = Field(min_length=4, max_length=10)
 
+
+# ---------- Trợ lý, đề xuất từ, duyệt clip ----------
+
+class AskIn(BaseModel):
+    question: str = Field(min_length=1, max_length=500)
+    session_id: str | None = Field(default=None, pattern=r"^[0-9a-fA-F-]{36}$")
+
+
+class AgentFeedbackIn(BaseModel):
+    trace_id: str = Field(min_length=1, max_length=64)
+    helpful: bool
+
+
+class SuggestIn(BaseModel):
+    vi_word: str = Field(min_length=1, max_length=100)
+    synonyms: list[str] = Field(default_factory=list, max_length=20)  # để trống thì hỏi LLM
+
+
+class NativeReviewIn(BaseModel):
+    decision: Literal["correct", "wrong", "corrected"]
+    correction: str | None = Field(default=None, max_length=500)
+
+
+class ExpertAnswerIn(BaseModel):
+    answer: str | None = Field(default=None, max_length=4000)  # trống: bỏ qua câu hỏi

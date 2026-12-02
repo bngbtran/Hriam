@@ -1,7 +1,10 @@
-"""Adapter đọc chữ Ê Đê (docs/02 §4): cách đọc theo chính tả tiếng Việt + giọng đọc MMS-TTS.
+"""Adapter đọc chữ Ê Đê. Thứ tự ưu tiên khi phát âm thanh:
 
-Logic chuyển chữ nằm ở scripts/ede_tts.py (dùng chung với dòng lệnh). Adapter công bố phiên bản, giấy phép,
-giới hạn, như adapter dịch máy. Âm thanh được cache theo câu vì người học hay bấm nghe lại cùng một từ.
+1. Bản ghi người thật đã duyệt đọc đúng câu đó (services/clips.py).
+2. Mô hình đã fine-tune trên giọng Ê Đê, nếu có thư mục models/tts-ede (hoặc đặt TTS_MODEL).
+3. Giọng Ba Na facebook/mms-tts-bdq đọc thẳng chữ Ê Đê: bộ chữ gần đủ, nhưng vẫn là phát âm của tiếng khác.
+
+Cách đọc bằng chữ (reading) lấy từ scripts/ede_tts.py. Âm thanh máy được cache theo câu.
 """
 from __future__ import annotations
 
@@ -17,13 +20,21 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import ede_tts  # noqa: E402
 
 CACHE_SIZE = 256
+BORROWED = "facebook/mms-tts-bdq"
+
+
+def model_path() -> str:
+    if settings.tts_model:
+        return settings.tts_model
+    tuned = settings.models_dir / "tts-ede"
+    return str(tuned) if (tuned / "config.json").exists() else BORROWED
 
 
 @dataclass
 class TtsInfo:
     available: bool
-    version: str = "ede-respell-v0 + facebook/mms-tts-vie"
-    voice: str = "Giọng máy tiếng Việt, phát âm gần đúng"
+    version: str
+    voice: str
     license: str = "CC-BY-NC-4.0 (MMS-TTS)"
     sends_data_externally: bool = False
     limits: str = f"Tối đa {settings.max_tts_chars} ký tự mỗi lần"
@@ -36,31 +47,32 @@ class TtsAdapter:
         self._cache: OrderedDict[str, bytes] = OrderedDict()
 
     def info(self) -> TtsInfo:
-        return TtsInfo(available=settings.tts_enabled)
+        path = model_path()
+        borrowed = path == BORROWED
+        return TtsInfo(settings.tts_enabled, path if borrowed else path.replace("\\", "/").rsplit("/", 1)[-1],
+                       "Giọng máy mượn từ tiếng Ba Na, phát âm chỉ gần đúng" if borrowed else "Giọng máy tiếng Ê Đê")
 
     @staticmethod
     def reading(text: str) -> dict:
-        display, spoken = ede_tts.respell(text)
-        return {"text": text, "reading": display, "tts_text": spoken}
+        return {"text": text, "reading": ede_tts.respell(text)}
 
     def wav(self, text: str) -> bytes:
-        """Âm thanh WAV (16 kHz, PCM 16-bit) của câu Ê Đê."""
-        import numpy as np  # noqa: PLC0415
-        import soundfile as sf  # noqa: PLC0415
+        """Âm thanh WAV (PCM 16-bit) do máy đọc."""
+        import numpy as np
+        import soundfile as sf
         with self._lock:
             if text in self._cache:
                 self._cache.move_to_end(text)
                 return self._cache[text]
             if self._speaker is None:
-                self._speaker = ede_tts.Speaker(speaking_rate=settings.tts_rate)
+                self._speaker = ede_tts.NativeSpeaker(model_path(), settings.tts_rate)
             audio = self._speaker.say(text)
             buf = io.BytesIO()
             sf.write(buf, np.clip(audio, -1, 1), self._speaker.sampling_rate, format="WAV", subtype="PCM_16")
-            data = buf.getvalue()
-            self._cache[text] = data
+            self._cache[text] = buf.getvalue()
             if len(self._cache) > CACHE_SIZE:
                 self._cache.popitem(last=False)
-            return data
+            return buf.getvalue()
 
 
 tts = TtsAdapter()

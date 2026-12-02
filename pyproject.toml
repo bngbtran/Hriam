@@ -1,7 +1,7 @@
 [tool.ruff]
 line-length = 130
 target-version = "py311"
-extend-exclude = ["data", "frontend", "backend/migrations/versions"]
+extend-exclude = ["data", "frontend", "notebooks", "backend/migrations/versions"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "UP", "B"]
@@ -14,4 +14,5 @@ ignore = [
 # Script dựng từ điển và train đã chạy xong, giữ nguyên để không làm lệch kết quả.
 "scripts/{build_ac,build_dataset,parse_ac,realign,split_dict,train,validate_ac}.py" = ["E501", "E702", "E741", "F841", "B007"]
 "backend/app/tests/test_core.py" = ["E402", "E501", "E731", "F841"]
-"backend/app/services/translation.py" = ["E501"]
+"backend/app/services/{translation,agent,guardrails}.py" = ["E501"]
+"backend/app/tests/test_assistant_and_review.py" = ["E501"]

@@ -116,7 +116,7 @@ async def websocket_room_endpoint(websocket: WebSocket, room_id: str, token: str
     await room_manager.broadcast(room_id, {
         "type": "participant.joined",
         "room_id": room_id,
-        "payload": {"alias": alias, "language": participant_lang}
+        "payload": {"alias": alias, "language": participant_lang, "count": room_manager.count(room_id)}
     })
 
     try:
@@ -180,5 +180,5 @@ async def websocket_room_endpoint(websocket: WebSocket, room_id: str, token: str
         await room_manager.broadcast(room_id, {
             "type": "participant.left",
             "room_id": room_id,
-            "payload": {"alias": alias}
+            "payload": {"alias": alias, "count": room_manager.count(room_id)}
         })

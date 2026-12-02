@@ -1,0 +1,15 @@
+# Xem cảnh báo đang bật ở Prometheus hoặc Grafana. Gửi Telegram/email: cấu hình Contact point trong Grafana.
+groups:
+  - name: hriam
+    rules:
+      - alert: AppDown
+        expr: up{job="hriam"} == 0
+        for: 2m
+      - alert: HighErrorRate
+        expr: sum(rate(hriam_http_seconds_count{status=~"5.."}[5m])) / sum(rate(hriam_http_seconds_count[5m])) > 0.02
+        for: 5m
+      - alert: SlowSpeech
+        expr: histogram_quantile(0.95, sum by (le, task) (rate(hriam_speech_seconds_bucket[10m]))) > 5
+        for: 10m
+      - alert: GuardrailSpike
+        expr: increase(hriam_agent_guardrail_blocks_total[1h]) > 20

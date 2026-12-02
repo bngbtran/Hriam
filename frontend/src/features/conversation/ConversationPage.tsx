@@ -3,6 +3,8 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { EdeKeyboard } from "../../components/EdeKeyboard";
+import { EdeMic } from "../../components/EdeMic";
+import { Pronounce } from "../../components/Pronounce";
 import { Badge, Empty, ErrorBox, PageHead, Spinner } from "../../components/ui";
 import { ApiError, api, errorText } from "../../lib/api";
 import { SPEECH_LANGS, SPEECH_NOTICE, useSpeechToText } from "../../lib/speech";
@@ -137,6 +139,7 @@ export function ConversationPage() {
                   {t.result ? (
                     <p className="translated">
                       {t.result.translated_text} <Badge status={t.result.translation_status} />
+                      {t.speaker === "vi" && <> <Pronounce text={t.result.translated_text} showReading={false} /></>}
                     </p>
                   ) : t.error ? (
                     <p className="field-error">{t.error}</p>
@@ -184,18 +187,18 @@ export function ConversationPage() {
                 <button className="btn primary" onClick={() => endTurn()} disabled={!text.trim()}>
                   Hoàn tất lượt nói
                 </button>
-                <button
+                {speaker === "ede" ? <EdeMic onPick={(said) => endTurn(said)} /> : <button
                   type="button"
                   className={`btn mic${sharedSpeech.listening ? " live" : ""}`}
-                  disabled={!sharedSpeech.supported || !SPEECH_LANGS[speaker]}
-                  title={!SPEECH_LANGS[speaker] ? "Trình duyệt chưa nhận dạng được tiếng Ê Đê, hãy nhập bằng chữ" : SPEECH_NOTICE}
+                  disabled={!sharedSpeech.supported}
+                  title={SPEECH_NOTICE}
                   onPointerDown={(e) => { e.preventDefault(); sharedSpeech.start(speaker); }}
                   onPointerUp={() => sharedSpeech.stop()}
                   onPointerLeave={() => sharedSpeech.listening && sharedSpeech.stop()}
                 >
                   <span className="mic-dot" aria-hidden />
                   {sharedSpeech.listening ? "Đang nghe… thả ra" : "Nhấn giữ để nói"}
-                </button>
+                </button>}
                 <span className="spacer" />
                 {turns.length > 0 && (
                   <button className="btn ghost" onClick={() => setTurns([])}>
@@ -321,7 +324,7 @@ export function RoomPage() {
 
   // WebSocket state
   const [wsConnected, setWsConnected] = useState(false);
-  const [participants, setParticipants] = useState<{ alias: string; language?: string }[]>([]);
+  const [people, setPeople] = useState(1);
   const [liveTurns, setLiveTurns] = useState<LiveTurn[]>([]);
   const [peerTyping, setPeerTyping] = useState<string | null>(null);
 
@@ -375,11 +378,11 @@ export function RoomPage() {
         const payload = msg.payload || {};
 
         if (type === "participant.joined") {
-          setParticipants((prev) => [...prev.filter((p) => p.alias !== payload.alias), payload]);
+          setPeople(payload.count ?? 1);
         } else if (type === "participant.left") {
-          setParticipants((prev) => prev.filter((p) => p.alias !== payload.alias));
+          setPeople(payload.count ?? 1);
         } else if (type === "turn.started") {
-          setPeerTyping(`${payload.alias || "Đối tác"} đang nói...`);
+          if (payload.alias !== alias) setPeerTyping(`${payload.alias || "Đối tác"} đang nói...`);
         } else if (type === "transcript.final") {
           setPeerTyping(null);
           setLiveTurns((prev) => {
@@ -447,21 +450,24 @@ export function RoomPage() {
   // Nhấn giữ để nói: nhận dạng giọng nói của trình duyệt, thả nút thì gửi câu đã nhận dạng
   const speech = useSpeechToText(sendText);
   const canSpeak = speech.supported && !!SPEECH_LANGS[myLang] && wsConnected;
-  const startRecording = () => {
-    if (!canSpeak) return;
-    speech.start(myLang);
+  const announceTurn = () => {
     if (wsRef.current?.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify({ type: "turn.start", payload: { language: myLang } }));
     }
   };
+  const startRecording = () => {
+    if (!canSpeak) return;
+    speech.start(myLang);
+    announceTurn();
+  };
   const stopRecording = () => speech.stop();
 
-  // Đọc to bản dịch qua Web Speech API
-  const speakText = (text: string, lang: string) => {
+  // Đọc to tiếng Việt bằng trình duyệt; tiếng Ê Đê do máy chủ đọc (Pronounce)
+  const speakVietnamese = (text: string) => {
     if (!("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = lang === "vi" ? "vi-VN" : "en-US";
+    utterance.lang = "vi-VN";
     window.speechSynthesis.speak(utterance);
   };
 
@@ -583,7 +589,7 @@ export function RoomPage() {
 
           <div className="row" style={{ gap: "0.5rem" }}>
             <span className="badge muted">
-              Bạn: <b>{alias}</b> ({myLang === "ede" ? "Ê Đê" : "Kinh"}) {participants.length > 0 ? `· ${participants.length + 1} người` : ""}
+              Bạn: <b>{alias}</b> ({myLang === "ede" ? "Ê Đê" : "Kinh"}) {people > 1 ? `· ${people} người` : ""}
             </span>
             <button
               className="btn ghost small danger"
@@ -659,14 +665,11 @@ export function RoomPage() {
                     }}
                   >
                     <span>{turn.translated_text}</span>
-                    <button
-                      className="btn ghost small"
-                      style={{ marginLeft: "0.5rem", padding: "0 4px", fontSize: "0.8rem" }}
-                      title="Đọc to bản dịch"
-                      onClick={() => speakText(turn.translated_text!, turn.target_language || "vi")}
-                    >
-                      🔊
-                    </button>
+                    {" "}
+                    {turn.target_language === "ede" ? <Pronounce text={turn.translated_text} showReading={false} /> : (
+                      <button className="icon" title="Đọc to bản dịch" aria-label="Đọc to bản dịch"
+                        onClick={() => speakVietnamese(turn.translated_text!)}>🔊</button>
+                    )}
                   </div>
                 ) : (
                   <p className="muted small mt">
@@ -706,24 +709,23 @@ export function RoomPage() {
         {speech.listening && <p className="interim" aria-live="polite">{speech.interim || "Đang nghe…"}</p>}
         {speech.error && <p className="field-error">{speech.error}</p>}
         <p className="muted small speech-note">
-          {SPEECH_LANGS[myLang] ? SPEECH_NOTICE : "Nhận dạng giọng nói chưa hỗ trợ tiếng Ê Đê; hãy nhập bằng chữ."}
+          {myLang === "vi" ? SPEECH_NOTICE : "Nhận dạng tiếng Ê Đê đang thử nghiệm: máy đưa vài câu để bạn chọn. Âm thanh không được lưu."}
         </p>
 
         <div className="row mt" style={{ justifyContent: "space-between", alignItems: "center" }}>
           {/* Nút Push-to-talk */}
-          <button
+          {myLang === "ede" ? <EdeMic onPick={sendText} onStart={announceTurn} disabled={!wsConnected} /> : <button
             type="button"
             className={`btn mic${speech.listening ? " live" : ""}`}
             disabled={!canSpeak}
-            title={!SPEECH_LANGS[myLang] ? "Trình duyệt chưa nhận dạng được tiếng Ê Đê, hãy nhập bằng chữ" :
-              !speech.supported ? "Trình duyệt này không hỗ trợ nhận dạng giọng nói (dùng Chrome hoặc Edge)" : SPEECH_NOTICE}
+            title={!speech.supported ? "Trình duyệt này không hỗ trợ nhận dạng giọng nói (dùng Chrome hoặc Edge)" : SPEECH_NOTICE}
             onPointerDown={(e) => { e.preventDefault(); startRecording(); }}
             onPointerUp={stopRecording}
             onPointerLeave={() => speech.listening && stopRecording()}
           >
             <span className="mic-dot" aria-hidden />
             {speech.listening ? "Đang nghe… thả ra để gửi" : "Nhấn giữ để nói"}
-          </button>
+          </button>}
 
           <button
             type="button"

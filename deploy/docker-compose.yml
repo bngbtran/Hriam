@@ -1,0 +1,104 @@
+# Chạy trên VPS 4 vCPU / 8 GB RAM, không GPU:
+#   cp deploy/.env.example deploy/.env   # điền giá trị
+#   docker compose -f deploy/docker-compose.yml up -d
+# Chỉ Caddy mở cổng ra ngoài. Postgres, Langfuse, Prometheus, Grafana nằm trong mạng nội bộ.
+name: hriam
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hriam
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: hriam
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init-db.sh:/docker-entrypoint-initdb.d/init-db.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hriam"]
+      interval: 10s
+      retries: 10
+
+  app:
+    image: ${APP_IMAGE:-hriam-app:local}
+    build: { context: .., dockerfile: deploy/Dockerfile }
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      HRIAM_ENV: production
+      DATABASE_URL: postgresql+psycopg://hriam:${POSTGRES_PASSWORD}@postgres:5432/hriam
+      SECRET_KEY: ${SECRET_KEY:?}
+      PHONE_HMAC_KEY: ${PHONE_HMAC_KEY:?}
+      COOKIE_SECURE: "true"
+      TRUST_PROXY: "true"
+      CORS_ORIGINS: https://${DOMAIN:?}
+      MODELS_DIR: /app/models
+      STORAGE_DIR: /data/storage
+      TTS_PRELOAD: "true"
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LANGFUSE_HOST: ${LANGFUSE_PUBLIC_KEY:+http://langfuse:3000}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+    volumes:
+      - appdata:/data
+      - ../models:/app/models:ro
+      - ../data/speech:/app/data/speech:ro
+    deploy: { resources: { limits: { memory: 5g } } }
+
+  langfuse:
+    image: langfuse/langfuse:2
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgresql://hriam:${POSTGRES_PASSWORD}@postgres:5432/langfuse
+      NEXTAUTH_URL: https://langfuse.${DOMAIN}
+      NEXTAUTH_SECRET: ${LANGFUSE_NEXTAUTH_SECRET:?}
+      SALT: ${LANGFUSE_SALT:?}
+      TELEMETRY_ENABLED: "false"
+      AUTH_DISABLE_SIGNUP: ${LANGFUSE_DISABLE_SIGNUP:-false} # đặt true sau khi tạo tài khoản đầu tiên
+    deploy: { resources: { limits: { memory: 1g } } }
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    restart: unless-stopped
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=15d"]
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alerts.yml:/etc/prometheus/alerts.yml:ro
+      - promdata:/prometheus
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_SERVER_ROOT_URL: https://grafana.${DOMAIN}
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafanadata:/var/lib/grafana
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [app]
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+
+volumes:
+  pgdata:
+  appdata:
+  promdata:
+  grafanadata:
+  caddydata:

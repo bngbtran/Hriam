@@ -1,0 +1,10 @@
+# Trang web được phép tìm từ Ê Đê cho đề xuất từ đồng nghĩa (backend/app/services/crawler.py).
+# Chỉ trang có "allowed: true" mới được đọc; crawler vẫn theo robots.txt và nghỉ giữa hai lần tải.
+# Trang cần có dòng hoặc ô bảng dạng "từ Ê Đê : nghĩa tiếng Việt".
+#
+# sources:
+#   - url: https://example.org/tu-vung-ede
+#     license: CC-BY-4.0
+#     allowed: true
+
+sources: []

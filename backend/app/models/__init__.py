@@ -1,6 +1,7 @@
 """Nạp mọi model để Alembic và metadata thấy đủ bảng."""
 from .account import (IdempotencyKey, Permission, PhoneVerificationCode, RefreshSession, Role, RolePermission, User,  # noqa: F401
                       UserPhoneRestriction, UserRole)
+from .agent import AgentTurn, ExpertQuestion  # noqa: F401
 from .community import (AdminAuditLog, ContentReport, ContributionSubmission, ForumComment, ForumPost,  # noqa: F401
                         ModerationAction, ModerationCase, Notification, TranslationFeedback, TranslationRecord,
                         UserAppeal, UserStrikeEvent)

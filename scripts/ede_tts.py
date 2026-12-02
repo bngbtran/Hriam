@@ -3,38 +3,29 @@
 
     python scripts/ede_tts.py "Kbâo"                      # in cách đọc: cơ-bâu
     python scripts/ede_tts.py "Si anăn ih?" --out a.wav   # thêm file âm thanh
-    python scripts/ede_tts.py --file words.txt --out-dir data/speech/tts
 
-Bản hiện tại (v0, "giọng máy, gần đúng"): chuyển chữ Ê Đê thành cách đọc theo chính tả tiếng Việt, rồi đọc bằng
-mô hình TTS tiếng Việt MMS (facebook/mms-tts-vie, giấy phép CC-BY-NC). Phát âm chỉ gần đúng: tiếng Ê Đê có
-âm tiếng Việt không có (nguyên âm ngắn, cụm phụ âm đầu, h cuối). Bản sau sẽ fine-tune chính mô hình này trên
-giọng giáo viên trong dữ liệu data/speech/ khi đã có lời chép.
-
-Quy tắc chuyển (giống cách sách dạy tiếng Ê Đê ghi "cách đọc", ví dụ Ami: a-mí):
-- Tách âm tiết: phụ âm giữa hai nguyên âm thuộc âm tiết sau (A-diê, ê-sei).
-- Cụm phụ âm đầu đọc tách, thêm "ơ": Kbâo -> cơ-bâu, mnuih -> mơ-nui, Hmư̆ -> hơ-mư.
-- Nguyên âm ngắn (dấu trăng) đọc như nguyên âm thường: ĕ -> e, ŏ -> o, ŭ -> u, ơ̆ -> â; âo -> âu.
-- Phụ âm: č -> ch, ñ -> nh, ƀ -> b, d -> đ, j -> gi, w -> o/u, k -> c (k trước i, e, ê).
-- Phụ âm cuối: k -> c, č -> ch, ñ -> nh, h bỏ, l -> n.
+Cách đọc (chữ) chỉ là gợi ý gần đúng cho người Việt, theo cột "Cách đọc" của giáo viên Ama Sakin (Ayŏng: a-dong,
+Aprŏng: a-pơ-rong, Anak: a-nak). Giọng đọc không dùng chuỗi này mà đọc thẳng chữ Ê Đê:
+- mô hình đã fine-tune trên giọng Ê Đê, nếu có;
+- không thì giọng Ba Na facebook/mms-tts-bdq (CC-BY-NC), bộ chữ chỉ thiếu ƀ č ñ (docs/decisions.md, D2).
 """
 from __future__ import annotations
 
 import argparse
 import re
-import sys
 import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TTS_REPO = "facebook/mms-tts-vie"
+TTS_REPO = "facebook/mms-tts-bdq"
+# Slide "Hriăm yap mrô" (video _zG_oTnxMcc)
+NUMBERS = dict(enumerate("sa dua tlâo pă êma năm kjuh sa_păn dua_păn pluh".split(), 1))
 BREVE, CIRCUMFLEX, HORN = "̆", "̂", "̛"
 
 ONSET_DIGRAPHS = ("čh", "ch", "kh", "ph", "th", "bh", "dh", "gh", "tr", "ng", "nh")
-ONSET_MAP = {"ƀ": "b", "bh": "b", "č": "ch", "čh": "ch", "d": "đ", "dh": "đ", "ñ": "nh", "j": "gi", "q": "c",
-             "f": "ph", "z": "gi", "x": "x"}
-CODA_MAP = {"k": "c", "č": "ch", "ñ": "nh", "h": "", "l": "n", "r": "", "w": "u", "s": "t", "b": "p", "ƀ": "p",
-            "d": "t", "đ": "t", "g": "c", "j": "ch", "y": "i"}
-NUCLEUS_FIX = (("âo", "âu"), ("êo", "êu"), ("ăo", "ao"))
+ONSET_MAP = {"ƀ": "b", "bh": "b", "č": "ch", "čh": "ch", "dh": "d", "ñ": "nh", "j": "gi", "y": "d"}
+CODA_MAP = {"č": "ch", "ñ": "nh", "h": "", "l": "n", "r": "", "w": "u", "y": "i"}
+NUCLEUS_FIX = (("aê", "ây"), ("âo", "âu"), ("êo", "êu"), ("ăo", "ao"))
 
 
 def graphemes(word: str) -> list[str]:
@@ -85,8 +76,6 @@ def vi_onset(unit: str, nucleus: str) -> str:
         return "ngh" if front else "ng"
     if unit == "j":
         return "g" if first == "i" else "gi"
-    if unit == "w":
-        return "o" if first in ("a", "ă", "e") else "u"
     return ONSET_MAP.get(unit, unit)
 
 
@@ -127,30 +116,30 @@ def respell_word(word: str) -> list[str]:
     return syllables
 
 
-def respell(text: str) -> tuple[str, str]:
-    """Trả (cách đọc để hiển thị, chuỗi đưa vào TTS). Ví dụ 'Kbâo, Hjan!' -> ('cơ-bâu, hơ-gian!', ...)."""
-    shown, spoken = [], []
+def respell(text: str) -> str:
+    """Cách đọc để hiển thị: 'Kbâo, Hjan!' -> 'cơ-bâu, hơ-gian!'."""
+    shown = []
     text = unicodedata.normalize("NFC", text).replace("ɓ", "ƀ").replace("Ɓ", "Ƀ")  # B có móc hay bị gõ nhầm cho ƀ
-    for token in re.findall(r"[\ẁ-ͯ'’]+|[^\w\s]", text):
-        if re.match(r"[\ẁ-ͯ]", token) and not token.isdigit():
+    for token in re.findall(r"[\w\u0300-\u036f'’]+|[^\w\s]", text):
+        if re.match(r"[\w\u0300-\u036f]", token) and not token.isdigit():
             # dấu nháy là ranh giới âm tiết (Hơ'ĕč, Ê'đê): đọc từng phần riêng
-            sylls = [s for part in re.split(r"['’]", token) for s in respell_word(part)]
-            shown.append("-".join(sylls))
-            spoken.append(" ".join(sylls))
-        elif token.isdigit():
-            shown.append(token)
-            spoken.append(token)
-        else:
-            shown.append(token)
-            if token in ",.;:?!":
-                spoken.append(",")
-    display = re.sub(r"\s+([,.;:?!])", r"\1", " ".join(shown))
-    tts = re.sub(r"(\s*,\s*)+", ", ", " ".join(spoken)).strip(" ,")
-    return display, tts
+            token = "-".join(s for part in re.split(r"['’]", token) for s in respell_word(part))
+        shown.append(token)
+    return re.sub(r"\s+([,.;:?!])", r"\1", " ".join(shown))
 
 
-class Speaker:
-    """Đọc chuỗi đã chuyển bằng MMS-TTS tiếng Việt. Cùng câu luôn ra cùng âm thanh (cố định seed)."""
+def prepare(text: str, vocab) -> str:
+    """Chữ Ê Đê -> chuỗi mô hình đọc được: chữ thường, số 1–10 thành chữ, ƀ č ñ viết bằng dấu trăng kết hợp nếu thiếu."""
+    text = unicodedata.normalize("NFC", text).lower().replace("ɓ", "ƀ").replace("’", "'")
+    text = re.sub(r"\d+", lambda m: NUMBERS.get(int(m[0]), "").replace("_", " "), text)
+    for letter, plain in (("ƀ", "b"), ("č", "c"), ("ñ", "n")):
+        if letter not in vocab:
+            text = text.replace(letter, plain + BREVE if BREVE in vocab else plain)
+    return re.sub(r"\s+", " ", "".join(c if c in vocab else " " for c in text)).strip()
+
+
+class NativeSpeaker:
+    """VITS đọc thẳng chữ Ê Đê. Cùng câu luôn ra cùng âm thanh (cố định seed)."""
 
     def __init__(self, repo: str = TTS_REPO, speaking_rate: float = 0.85):
         from transformers import AutoTokenizer, VitsModel  # noqa: PLC0415
@@ -159,15 +148,14 @@ class Speaker:
         self.tokenizer = AutoTokenizer.from_pretrained(repo)
         self.sampling_rate = self.model.config.sampling_rate
 
-    def say(self, ede_text: str):
-        import numpy as np  # noqa: PLC0415
+    def say(self, text: str):
         import torch  # noqa: PLC0415
-        _, tts = respell(ede_text)
-        if not tts:
-            return np.zeros(0, np.float32)
+        ready = prepare(text, self.tokenizer.get_vocab())
+        if not ready:
+            raise ValueError("Không có chữ nào đọc được")
         torch.manual_seed(0)
         with torch.inference_mode():
-            return self.model(**self.tokenizer(tts, return_tensors="pt")).waveform[0].numpy()
+            return self.model(**self.tokenizer(ready, return_tensors="pt")).waveform[0].numpy()
 
 
 def main() -> None:
@@ -176,6 +164,7 @@ def main() -> None:
     parser.add_argument("--file", type=Path, help="file văn bản, mỗi dòng một từ/câu")
     parser.add_argument("--out", type=Path, help="lưu âm thanh của TEXT vào file .wav")
     parser.add_argument("--out-dir", type=Path, help="với --file: lưu mỗi dòng thành một .wav trong thư mục này")
+    parser.add_argument("--model", default=TTS_REPO, help="thư mục hoặc repo mô hình VITS")
     parser.add_argument("--rate", type=float, default=0.85, help="tốc độ đọc (1 là bình thường)")
     args = parser.parse_args()
     lines = [args.text] if args.text else []
@@ -186,17 +175,14 @@ def main() -> None:
     speaker = None
     if args.out or args.out_dir:
         import soundfile as sf  # noqa: PLC0415
-        speaker = Speaker(speaking_rate=args.rate)
+        speaker = NativeSpeaker(args.model, args.rate)
         if args.out_dir:
             args.out_dir.mkdir(parents=True, exist_ok=True)
     for i, line in enumerate(lines):
-        display, _ = respell(line)
-        print(f"{line}  ->  {display}")
+        print(f"{line}  ->  {respell(line)}")
         if speaker:
             path = args.out if (args.out and i == 0 and args.text) else (args.out_dir or Path(".")) / f"{i:03d}.wav"
             sf.write(path, speaker.say(line), speaker.sampling_rate)
-    if speaker:
-        print("Lưu ý: giọng máy tiếng Việt, phát âm gần đúng (v0).", file=sys.stderr)
 
 
 if __name__ == "__main__":

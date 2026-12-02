@@ -1,8 +1,8 @@
-"""de xuat clip duyet
+"""de xuat clip tro ly
 
 Revision ID: 0003
 Revises: 0002
-Create Date: 2026-12-02 21:16:39.544396
+Create Date: 2026-12-02 22:25:04.453896
 """
 from alembic import op
 import sqlalchemy as sa
@@ -20,6 +20,7 @@ def upgrade() -> None:
     sa.Column('path', sa.String(length=500), nullable=False),
     sa.Column('text', sa.Text(), nullable=True),
     sa.Column('text_suggested', sa.Text(), nullable=True),
+    sa.Column('text_vi', sa.Text(), nullable=True),
     sa.Column('start_s', sa.Float(), nullable=False),
     sa.Column('end_s', sa.Float(), nullable=False),
     sa.Column('source_video', sa.String(length=500), nullable=False),
@@ -37,6 +38,44 @@ def upgrade() -> None:
     with op.batch_alter_table('audio_clips', schema=None) as batch_op:
         batch_op.create_index(batch_op.f('ix_audio_clips_source_video'), ['source_video'], unique=False)
         batch_op.create_index(batch_op.f('ix_audio_clips_status'), ['status'], unique=False)
+
+    op.create_table('agent_turns',
+    sa.Column('trace_id', sa.String(length=64), nullable=False),
+    sa.Column('session_id', sa.String(length=64), nullable=False),
+    sa.Column('user_id', sa.Uuid(), nullable=True),
+    sa.Column('question', sa.Text(), nullable=False),
+    sa.Column('answer', sa.Text(), nullable=False),
+    sa.Column('route', sa.String(length=20), nullable=False),
+    sa.Column('router', sa.String(length=40), nullable=False),
+    sa.Column('spans', sa.JSON(), nullable=False),
+    sa.Column('latency_ms', sa.Integer(), nullable=False),
+    sa.Column('score', sa.Integer(), nullable=True),
+    sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
+    sa.ForeignKeyConstraint(['user_id'], ['users.id'], ondelete='SET NULL'),
+    sa.PrimaryKeyConstraint('trace_id')
+    )
+    with op.batch_alter_table('agent_turns', schema=None) as batch_op:
+        batch_op.create_index(batch_op.f('ix_agent_turns_created_at'), ['created_at'], unique=False)
+        batch_op.create_index(batch_op.f('ix_agent_turns_route'), ['route'], unique=False)
+        batch_op.create_index(batch_op.f('ix_agent_turns_session_id'), ['session_id'], unique=False)
+        batch_op.create_index(batch_op.f('ix_agent_turns_user_id'), ['user_id'], unique=False)
+
+    op.create_table('expert_questions',
+    sa.Column('question', sa.Text(), nullable=False),
+    sa.Column('asked_by', sa.Uuid(), nullable=True),
+    sa.Column('trace_id', sa.String(length=64), nullable=True),
+    sa.Column('status', sa.Enum('open', 'answered', 'dismissed', name='expert_question_status', native_enum=False), nullable=False),
+    sa.Column('answer', sa.Text(), nullable=True),
+    sa.Column('answered_by', sa.Uuid(), nullable=True),
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('updated_at', sa.DateTime(timezone=True), nullable=False),
+    sa.ForeignKeyConstraint(['answered_by'], ['users.id'], ondelete='SET NULL'),
+    sa.ForeignKeyConstraint(['asked_by'], ['users.id'], ondelete='SET NULL'),
+    sa.PrimaryKeyConstraint('id')
+    )
+    with op.batch_alter_table('expert_questions', schema=None) as batch_op:
+        batch_op.create_index(batch_op.f('ix_expert_questions_status'), ['status'], unique=False)
 
     op.create_table('suggestions',
     sa.Column('vi_word', sa.Text(), nullable=False),
@@ -95,6 +134,17 @@ def downgrade() -> None:
         batch_op.drop_index(batch_op.f('ix_suggestions_status'))
 
     op.drop_table('suggestions')
+    with op.batch_alter_table('expert_questions', schema=None) as batch_op:
+        batch_op.drop_index(batch_op.f('ix_expert_questions_status'))
+
+    op.drop_table('expert_questions')
+    with op.batch_alter_table('agent_turns', schema=None) as batch_op:
+        batch_op.drop_index(batch_op.f('ix_agent_turns_user_id'))
+        batch_op.drop_index(batch_op.f('ix_agent_turns_session_id'))
+        batch_op.drop_index(batch_op.f('ix_agent_turns_route'))
+        batch_op.drop_index(batch_op.f('ix_agent_turns_created_at'))
+
+    op.drop_table('agent_turns')
     with op.batch_alter_table('audio_clips', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_audio_clips_status'))
         batch_op.drop_index(batch_op.f('ix_audio_clips_source_video'))

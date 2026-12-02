@@ -40,6 +40,7 @@ class AudioClip(IdMixin, TimestampMixin, Base):
     path: Mapped[str] = mapped_column(String(500), unique=True)
     text: Mapped[str | None] = mapped_column(Text)  # lời Ê Đê đã duyệt; trống khi chưa chép
     text_suggested: Mapped[str | None] = mapped_column(Text)  # gợi ý từ OCR/căn khớp
+    text_vi: Mapped[str | None] = mapped_column(Text)
     start_s: Mapped[float] = mapped_column(Float)
     end_s: Mapped[float] = mapped_column(Float)
     source_video: Mapped[str] = mapped_column(String(500), index=True)

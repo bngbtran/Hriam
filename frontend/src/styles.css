@@ -524,3 +524,23 @@ h2.big { font-size: clamp(30px, 4vw, 44px); margin-bottom: 12px; }
 .pronounce { display: inline-flex; align-items: center; gap: 8px; vertical-align: middle; }
 .pronounce .field-error { margin: 0; }
 .entry-reading { margin: -4px 0 12px; }
+
+/* Nói tiếng Ê Đê: chọn lại câu vừa nói */
+.ede-mic { display: grid; gap: 10px; justify-items: start; max-width: 100%; }
+.heard { display: grid; gap: 8px; width: 100%; } .heard p { margin: 0; }
+.heard .btn { display: grid; gap: 2px; justify-content: start; justify-items: start; text-align: left; white-space: normal; }
+
+/* Trợ lý */
+.chat { display: grid; gap: 18px; } .chat-pair { display: grid; gap: 8px; }
+.bubble { margin: 0; padding: 12px 16px; max-width: 88%; justify-self: start; background: var(--paper); border: 1px solid var(--line);
+          border-radius: 18px 18px 18px 6px; }
+.bubble p { margin: 0 0 6px; } .bubble .answer { white-space: pre-line; }
+.bubble.me { justify-self: end; border-radius: 18px 18px 6px 18px; background: var(--gold-soft); color: var(--gold-ink); }
+.bubble .icon.on { border-color: var(--accent); background: var(--accent-soft); }
+.chat-samples { padding: 0 0 18px; }
+.chat-samples button { background: var(--paper); color: var(--ink); border-color: var(--line); }
+.chat-samples button:hover { color: var(--accent); border-color: var(--accent); }
+.chat-form { display: flex; gap: 10px; margin: 18px 0 14px; } .chat-form input { flex: 1; min-width: 0; }
+
+/* Trang duyệt của người bản ngữ */
+.review-text { font-size: 20px; } .review-actions { display: grid; gap: 10px; margin-top: 6px; }

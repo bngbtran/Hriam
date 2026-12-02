@@ -198,6 +198,9 @@ class RoomConnectionManager:
                 del self.active_rooms[room_id]
                 self.turn_counters.pop(room_id, None)
 
+    def count(self, room_id: str) -> int:
+        return len(self.active_rooms.get(room_id, ()))
+
     async def broadcast(self, room_id: str, message: dict):
         if room_id in self.active_rooms:
             for connection in list(self.active_rooms[room_id]):

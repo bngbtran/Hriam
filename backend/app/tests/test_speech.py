@@ -7,7 +7,6 @@ def test_pronounce_returns_reading(client):
     assert r.status_code == 200, r.text
     data = r.json()["data"]
     assert data["reading"] == "cơ-bâu"
-    assert data["tts_text"] == "cơ bâu"
     assert data["audio_available"] is False
 
 
@@ -30,4 +29,4 @@ def test_audio_disabled_returns_503(client):
 
 def test_capabilities(client):
     data = client.get("/api/v1/speech/capabilities").json()["data"]
-    assert data["sends_data_externally"] is False and "MMS" in data["license"]
+    assert all(data[k]["sends_data_externally"] is False and "MMS" in data[k]["license"] for k in ("tts", "asr"))

@@ -9,7 +9,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from ..core.text import search_key, words
-from ..models import CorpusExample, LexicalEntry, LexicalForm, LexicalSense
+from ..models import CorpusExample, LexicalEntry, LexicalForm, LexicalSense, Source
 
 MAX_NGRAM = 4
 PAREN = re.compile(r"\([^)]*\)")
@@ -36,23 +36,27 @@ class _TermIndex:
             if self._built == self.version:
                 return
             ede, vi, by_entry = defaultdict(list), defaultdict(list), defaultdict(list)
-            rows = db.execute(select(LexicalSense, LexicalEntry).join(LexicalEntry).where(
-                LexicalEntry.status == "published", LexicalSense.status != "deprecated")
-                .order_by(LexicalEntry.canonical_form, LexicalSense.sense_number))
-            for sense, entry in rows:
-                item = {"entry_id": str(entry.id), "sense_id": str(sense.id), "status": sense.status,
-                        "source": entry.source.code if entry.source else None}
-                ede_item = {**item, "text": sense.definition_vi, "form": entry.canonical_form}
-                ede[entry.normalized_form].append(ede_item)
-                by_entry[entry.id].append(ede_item)
-                for part in re.split(r"[,;]", PAREN.sub("", sense.definition_vi)):
+            # chỉ lấy cột cần dùng: nạp đối tượng ORM kéo theo mọi quan hệ, chậm hàng chục giây với cả từ điển
+            entry, sense = LexicalEntry, LexicalSense
+            rows = db.execute(select(entry.id, entry.canonical_form, entry.normalized_form, sense.id, sense.status,
+                                     sense.definition_vi, Source.code)
+                              .join(entry, sense.entry_id == entry.id).outerjoin(Source, entry.source_id == Source.id)
+                              .where(entry.status == "published", sense.status != "deprecated")
+                              .order_by(entry.canonical_form, sense.sense_number))
+            for entry_id, canonical, normalized, sense_id, status, definition, source in rows:
+                item = {"entry_id": str(entry_id), "sense_id": str(sense_id), "status": status, "source": source}
+                ede_item = {**item, "text": definition, "form": canonical}
+                ede[normalized].append(ede_item)
+                by_entry[entry_id].append(ede_item)
+                for part in re.split(r"[,;]", PAREN.sub("", definition)):
                     key = search_key(part.strip(" .:"))
                     if key and len(key.split()) <= MAX_NGRAM:
-                        vi[key].append({**item, "text": entry.canonical_form, "form": sense.definition_vi})
-            for form in db.scalars(select(LexicalForm)):
-                ede[form.normalized_form].extend({**it, "variant": form.form_text} for it in by_entry[form.entry_id])
-            examples = [(search_key(e.text_ede), search_key(e.text_vi), e.text_ede, e.text_vi, e.verification_status)
-                        for e in db.scalars(select(CorpusExample))]
+                        vi[key].append({**item, "text": canonical, "form": definition})
+            for normalized, text, entry_id in db.execute(select(LexicalForm.normalized_form, LexicalForm.form_text,
+                                                                LexicalForm.entry_id)):
+                ede[normalized].extend({**it, "variant": text} for it in by_entry[entry_id])
+            examples = [(search_key(e), search_key(v), e, v, status) for e, v, status in db.execute(
+                select(CorpusExample.text_ede, CorpusExample.text_vi, CorpusExample.verification_status))]
             self.ede, self.vi, self.examples, self._built = dict(ede), dict(vi), examples, self.version
 
 

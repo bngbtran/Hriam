@@ -7,7 +7,8 @@ import { api } from "../../lib/api";
 const ENTRIES = [
   ["/translate", "Dịch thuật", "Ê Đê ↔ tiếng Kinh, kèm trạng thái xác minh.", "qua-tram"],
   ["/dictionary", "Từ điển", "Gần 3.900 mục từ, nhiều nghĩa, ví dụ và nguồn.", "rang-cua"],
-  ["/conversation", "Hội thoại", "Hai người, một thiết bị, lần lượt từng câu.", "chuon-chuon"],
+  ["/assistant", "Trợ lý", "Hỏi từ, nghe đọc mẫu, luyện đọc.", "chuon-chuon"],
+  ["/conversation", "Hội thoại", "Nói chuyện hai thứ tiếng trên một hoặc hai thiết bị.", "than-lan"],
   ["/community", "Cộng đồng", "Hỏi đáp, phát âm, phương ngữ, góp ý bản dịch.", "rua"],
   ["/culture", "Văn hoá", "Kho tư liệu theo quyền của cộng đồng.", "than-lan"],
 ] as const;

@@ -11,32 +11,22 @@ import ede_tts as t  # noqa: E402
 
 
 @pytest.mark.parametrize("word,reading", [
-    ("Ama", "a-ma"),                      # tiền âm tiết mở
-    ("Adiê", "a-điê"),                    # d -> đ (tiếng Việt không có /d/ thường)
-    ("Kbâo", "cơ-bâu"),                   # cụm phụ âm đầu thêm "ơ"; âo -> âu
-    ("mnuih", "mơ-nui"),                  # h cuối bỏ
-    ("Hmư̆", "hơ-mư"),                    # ư̆ (ngắn) -> ư
-    ("Mnơ̆ng", "mơ-nâng"),                # ơ̆ (ngắn) -> â
-    ("Kĕč", "kech"),                      # k trước e; č cuối -> ch
-    ("Čôñ", "chônh"),                     # č đầu -> ch; ñ cuối -> nh
-    ("Wăng", "oăng"),                     # w -> o trước ă
-    ("Anak", "a-nac"),                    # k cuối -> c
-    ("Klei", "cơ-lei"),
-    ("Hơ'ĕč", "hơ-ech"),                  # dấu nháy là ranh giới âm tiết
-    ("Ê'đê", "ê-đê"),
-    ("Ngih", "nghi"),                     # ng -> ngh trước i
+    # cột "Cách đọc" của giáo viên, video a13pF11Y6rY giây 100
+    ("Ama", "a-ma"), ("Amiêt", "a-miêt"), ("Awa", "a-wa"), ("Aprŏng", "a-pơ-rong"), ("Ayŏng", "a-dong"),
+    ("Amai", "a-mai"), ("Adei", "a-dei"), ("Aê", "ây"), ("Amuôn", "a-muôn"), ("Anak", "a-nak"),
+    # suy ra theo cùng quy tắc
+    ("Kbâo", "cơ-bâu"), ("mnuih", "mơ-nui"), ("Hmư̆", "hơ-mư"), ("Kĕč", "kech"), ("Hơ'ĕč", "hơ-ech"), ("Ngih", "nghi"),
 ])
 def test_respell_word(word, reading):
-    assert t.respell(word)[0] == reading
+    assert t.respell(word) == reading
 
 
 def test_respell_sentence_keeps_punctuation_and_numbers():
-    display, tts = t.respell("Si anăn ih? Kâo mâo 8 čô.")
-    assert display == "si a-năn i? câu mâu 8 chô."
-    assert tts == "si a năn i, câu mâu 8 chô"
+    assert t.respell("Si anăn ih? Kâo mâo 8 čô.") == "si a-năn i? câu mâu 8 chô."
 
 
-def test_tts_string_only_uses_model_alphabet():
-    allowed = set(" '-2_abcdeghiklmnopqrstuvxyàáâãèéêìíòóôõùúýăđĩũơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ–,")
-    _, tts = t.respell("Ƀuăn lă bi mtuôm hăng ih, Jih wăng ñu dlông kyâo hjan")
-    assert set(tts) <= allowed, set(tts) - allowed
+def test_prepare_writes_only_what_the_model_can_read():
+    bahnar = set("ơnhikagtmolăbeuspr̆ưd'ôđĕyêjcŏwâŭĭ ")
+    assert t.prepare("Ƀuôn, 8 čô ñu!", bahnar) == "b̆uôn sa păn c̆ô n̆u"
+    assert t.prepare("čô", bahnar | {"č"}) == "čô"
+    assert t.prepare("?!", bahnar) == ""

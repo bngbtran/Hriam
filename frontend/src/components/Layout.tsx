@@ -16,7 +16,7 @@ function BellIcon() {
 }
 
 const NAV = [
-  ["/translate", "Dịch"], ["/dictionary", "Từ điển"], ["/conversation", "Hội thoại"],
+  ["/translate", "Dịch"], ["/dictionary", "Từ điển"], ["/assistant", "Trợ lý"], ["/conversation", "Hội thoại"],
   ["/community", "Cộng đồng"], ["/contribute", "Đóng góp"], ["/culture", "Văn hoá"],
 ] as const;
 
