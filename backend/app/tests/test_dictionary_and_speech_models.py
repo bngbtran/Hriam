@@ -109,8 +109,10 @@ def test_migrations_match_models(tmp_path):
     try:
         command.upgrade(cfg, "head")
         with engine.connect() as conn:
-            assert compare_metadata(MigrationContext.configure(conn), core_db.Base.metadata) == []
-        command.downgrade(cfg, "0001")
+            # compare_type=False: enum không native và VARCHAR lưu như nhau
+            context = MigrationContext.configure(conn, opts={"compare_type": False})
+            assert compare_metadata(context, core_db.Base.metadata) == []
+        command.downgrade(cfg, "0002")
         command.upgrade(cfg, "head")
     finally:
         core_db.engine = original

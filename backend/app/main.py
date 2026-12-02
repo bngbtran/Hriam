@@ -5,16 +5,18 @@ import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
-from .api.v1 import admin, auth, contributions, forum, speech, translation
+from .api.v1 import admin, auth, contributions, conversation, culture, forum, speech, translation
 from .core import errors
-from .core.config import settings
+from .core.config import ROOT, settings
 from .core.db import engine
 from .core.errors import AppError, ok
 from .integrations import mt as mt_module
 from .integrations import tts as tts_module
+from .integrations.gemini import gemini
 from .integrations.mt import mt
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -39,7 +41,7 @@ app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_cr
                    allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"],
                    allow_headers=["Authorization", "Content-Type", "Idempotency-Key"])
 
-for module in (auth, translation, speech, forum, contributions, admin):
+for module in (auth, translation, speech, forum, contributions, admin, conversation, culture):
     app.include_router(module.router, prefix="/api/v1")
 
 
@@ -52,4 +54,19 @@ def health():
     except Exception as exc:
         raise AppError(503, "DB_UNAVAILABLE", "Không kết nối được cơ sở dữ liệu.") from exc
     return ok({"status": "ok", "database": "ok",
-               "translation": {d: mt.info(d).available for d in ("ede2vi", "vi2ede")}})
+               "translation": {**{d: mt.info(d).available for d in ("ede2vi", "vi2ede")},
+                               "gemini": gemini.available(), "provider": settings.mt_provider}})
+
+
+# Phục vụ luôn bản build giao diện (npm run build trong frontend/) để chạy một cổng duy nhất, ví dụ sau tunnel.
+# Không có frontend/dist thì bỏ qua; khi dev, giao diện chạy riêng bằng npm run dev.
+DIST = (ROOT / "frontend" / "dist").resolve()
+if (DIST / "index.html").is_file():
+    @app.get("/{path:path}", include_in_schema=False)
+    def spa(path: str):
+        if path == "api" or path.startswith("api/"):
+            raise AppError(404, "NOT_FOUND", "Không tìm thấy đường dẫn API.")
+        file = (DIST / path).resolve()
+        if path and file.is_file() and DIST in file.parents:
+            return FileResponse(file)
+        return FileResponse(DIST / "index.html")  # route phía client (React Router)

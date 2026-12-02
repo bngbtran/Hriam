@@ -1,6 +1,7 @@
 # Mô hình (tải lên Hugging Face, không đưa vào git) và kết quả train
 /models/
 /runs/
+runs-edeToVietNam/
 runs-smoke/
 
 __pycache__/
@@ -36,3 +37,6 @@ monhoc/
 data/speech/clips_aligned/
 data/speech/tts_samples/
 frontend/tsconfig.tsbuildinfo
+# Gói nén mô hình/dữ liệu ở thư mục gốc và cache Hugging Face
+/*.zip
+__huggingface_repos__.json

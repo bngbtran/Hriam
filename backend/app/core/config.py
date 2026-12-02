@@ -59,6 +59,13 @@ class Settings:
     tts_rate: float = float(_env("TTS_RATE", "0.85"))
     tts_preload: bool = _env("TTS_PRELOAD", "false").lower() == "true"  # nạp sẵn khi khởi động (lần đầu mất ~45 s)
     max_tts_chars: int = int(_env("MAX_TTS_CHARS", "300"))
+    # Gemini (tuỳ chọn, gửi văn bản ra ngoài). MT_PROVIDER: local | auto (local trước, lỗi/thiếu thì Gemini) | gemini
+    mt_provider: str = _env("MT_PROVIDER", "auto").lower()
+    gemini_api_key: str = _env("GEMINI_API_KEY", "")
+    gemini_model: str = _env("GEMINI_MODEL", "gemini-4-hydrogen")
+    gemini_timeout_ms: int = int(_env("GEMINI_TIMEOUT_MS", "30000"))
+    # Mức "suy nghĩ" của Gemini: minimal | low | medium | high. Để trống = mặc định của model. Thấp hơn thì nhanh hơn.
+    gemini_thinking_level: str = _env("GEMINI_THINKING_LEVEL", "")
     moderation_policy_version: str = _env("MODERATION_POLICY_VERSION", "2026.11-rules-v1")
 
 

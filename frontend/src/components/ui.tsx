@@ -27,6 +27,7 @@ const STATUS: Record<string, [string, string]> = {
   // Trạng thái bản dịch (docs/07 §3)
   verified_memory: ["Đã xác minh", "ok"], expert_verified: ["Chuyên gia xác minh", "ok"],
   dictionary_approved: ["Từ điển đã duyệt", "ok"],
+  dictionary_example: ["Ví dụ trong từ điển", "info"],
   machine_draft: ["Bản nháp máy dịch", "warn"], needs_review: ["Cần xem lại", "warn"],
   // Nghĩa trong từ điển
   verified: ["Đã duyệt", "ok"], draft: ["Chưa xác minh", "muted"], deprecated: ["Ngừng dùng", "muted"],
@@ -76,5 +77,9 @@ export function LoginPrompt({ action }: { action: string }) {
 }
 
 export function LoadMore({ hasMore, onClick, loading }: { hasMore: boolean; onClick: () => void; loading?: boolean }) {
-  return hasMore ? <button className="btn ghost" onClick={onClick} disabled={loading}>{loading ? "Đang tải…" : "Xem thêm"}</button> : null;
+  return hasMore ? (
+    <div className="load-more">
+      <button className="btn ghost" onClick={onClick} disabled={loading}>{loading ? "Đang tải…" : "Xem thêm"}</button>
+    </div>
+  ) : null;
 }

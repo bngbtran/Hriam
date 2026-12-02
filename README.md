@@ -11,23 +11,22 @@ frontend/            Giao diện React + TypeScript (Vite, React Router, TanStac
 backend/             API FastAPI + SQLAlchemy + Alembic (SQLite khi dev, PostgreSQL/Supabase khi deploy)
   app/api/v1/        auth, translation, forum, contributions, admin
   app/services/      pipeline dịch, từ điển, đóng góp, kiểm duyệt, strike, dataset release
-  app/integrations/  adapter dịch máy (NLLB) và kiểm duyệt theo quy tắc
-  app/tests/         40 test
+  app/integrations/  adapter dịch máy (NLLB cục bộ, Gemini tuỳ chọn) và kiểm duyệt theo quy tắc
+  app/tests/         test backend
   migrations/        Alembic
-models/              Mô hình chính thức, không đưa lên git (tải lên Hugging Face)
+models/              Mô hình chính thức, không đưa lên git (chép tay sang máy host)
   ede2vi/, vi2ede/   File mô hình; eval/ chứa kết quả đánh giá
-deploy/huggingface/  Dockerfile và README cho Hugging Face Space
-scripts/             Dữ liệu, train, dịch, deploy
+scripts/             Dữ liệu, train, dịch, chạy server
   bible_scraper.py, realign.py               Cào và căn câu Kinh Thánh
   parse_ac.py, validate_ac.py, build_ac.py, dict_xlsx.py, split_dict.py   Dựng từ điển
   build_dataset.py, build_daily.py           Dựng bộ dữ liệu (chung và văn nói)
   train.py, train_daily.py                   Train (cần card NVIDIA)
   translate.py                               Dịch bằng mô hình (backend dùng lại file này)
-  deploy_hf.py                               Đưa mô hình và backend lên Hugging Face
+  serve_public.ps1, serve_public.bat         Bật backend + Cloudflare Tunnel một lệnh (Windows)
   make_brand.py                              Sinh bộ nhận diện
 data/                raw/ (PDF, HTML đã cào, câu hội thoại), verified/, dictionary/, interim/, dataset/
 config/              videos.yaml: video được phép dùng
-docs/                decisions.md (quyết định kỹ thuật), HUONG_DAN.md, DEPLOY.md, BRAND.md, DOI_CHIEU_TAI_LIEU.md, BAN_GIAO_Hriam.docx
+docs/                decisions.md (quyết định kỹ thuật)
 runs/                Kết quả train tạm, không đưa lên git
 ```
 
@@ -51,11 +50,13 @@ npm run dev                             # http://127.0.0.1:5173 (tự chuyển /
 ```
 
 - Dịch máy dùng `models/ede2vi` và `models/vi2ede`; thiếu mô hình thì trả bản ghép nghĩa kèm nhãn "Cần xem lại".
+- Câu khớp nguyên văn với ví dụ trong từ điển được trả luôn, nhãn "Ví dụ trong từ điển" (chưa chuyên gia xác minh).
+- Gemini (tuỳ chọn): đặt `GEMINI_API_KEY` trong `backend/.env`. `MT_PROVIDER=local` chỉ dùng mô hình cục bộ; `auto` dùng mô hình cục bộ trước, thiếu hoặc lỗi thì Gemini; `gemini` dùng Gemini trước, lỗi thì rơi về mô hình cục bộ. Khi dùng Gemini, văn bản được gửi ra ngoài (Google) và giao diện ghi rõ điều này.
 - Gán vai trò: `python -m app.cli grant --username lan --role language_expert`, hoặc trong Quản trị → Người dùng.
 
 ## Deploy
 
-Vercel (giao diện) + Hugging Face Space (backend và mô hình) + Supabase (database) + UptimeRobot, đều miễn phí: [docs/DEPLOY.md](docs/DEPLOY.md).
+Vercel (giao diện) + backend và mô hình chạy trên máy một thành viên, mở ra Internet qua Cloudflare Tunnel + Supabase (database): [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Train mô hình
 
