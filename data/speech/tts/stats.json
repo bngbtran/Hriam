@@ -1,31 +1,31 @@
 {
- "clips": 165,
- "minutes": 3.7,
- "unique_phrases": 55,
- "videos": 5,
+ "clips": 349,
+ "minutes": 7.4,
+ "unique_phrases": 104,
+ "videos": 11,
  "max_fdr": 0.05,
  "thresholds": [
   {
    "chars": "5-8",
-   "threshold": -0.892,
-   "estimated_fdr": 0.048,
-   "kept": 55,
-   "found": 692
+   "threshold": -0.79,
+   "estimated_fdr": 0.05,
+   "kept": 94,
+   "found": 1327
   },
   {
    "chars": "9-14",
    "threshold": -2.0,
-   "estimated_fdr": 0.015,
-   "kept": 87,
-   "found": 298
+   "estimated_fdr": 0.041,
+   "kept": 210,
+   "found": 549
   },
   {
    "chars": "15-999",
    "threshold": -2.0,
    "estimated_fdr": 0.0,
-   "kept": 36,
-   "found": 88
+   "kept": 70,
+   "found": 164
   }
  ],
- "decoys_found": 1890
+ "decoys_found": 3127
 }

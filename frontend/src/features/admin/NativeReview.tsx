@@ -13,7 +13,7 @@ interface Question { id: string; question: string; answer: string | null; status
 interface Summary { suggestions: { pending: number; reviewed: number; rate: number | null }; clips: Record<string, number>; questions_open: number }
 type Decision = { decision: "correct" | "wrong" | "corrected"; correction?: string };
 
-const TABS = [["clips", "Giọng nói"], ["suggestions", "Từ đồng nghĩa"], ["questions", "Câu hỏi"]] as const;
+const TABS = [["clips", "Giọng nói"], ["suggestions", "Từ, câu mới"], ["questions", "Câu hỏi"]] as const;
 
 function usePages<T>(path: string) {
   return useInfiniteQuery({
@@ -89,9 +89,9 @@ function Clips() {
   if (q.isLoading) return <Spinner />;
   return (
     <>
-      <p className="muted small">Nghe clip rồi so với chữ. Chữ lấy từ slide bài giảng nên có thể sai dấu; clip có thể bị cắt thiếu.</p>
+      <p className="muted small">Nghe mẫu giọng rồi so với chữ. Chữ lấy từ slide bài giảng nên có thể sai dấu; âm thanh có thể bị cắt thiếu.</p>
       <ErrorBox error={q.error} />
-      {!rows.length && <Empty motif="than-lan">Không còn clip chờ duyệt.</Empty>}
+      {!rows.length && <Empty motif="than-lan">Không còn mẫu giọng chờ duyệt.</Empty>}
       <ul className="list">
         {rows.map((c) => (
           <li key={c.id} className="list-item">
@@ -134,7 +134,7 @@ function Suggestions({ rate }: { rate: number | null }) {
         {rows.map((s) => (
           <li key={s.id} className="list-item">
             <span><b>{s.vi_word}</b> = <b className="review-text" lang="rad">{s.candidate_ede}</b></span>
-            <span className="muted small">Đồng nghĩa với “{s.vi_origin}” · Nguồn: {s.source_entry_id ? <Link to={`/dictionary/${s.source_entry_id}`}>mục từ điển</Link>
+            <span className="muted small">{s.vi_origin ? `Đồng nghĩa với “${s.vi_origin}” · ` : "Từ slide bài giảng, đọc bằng máy · "}Nguồn: {s.source_entry_id ? <Link to={`/dictionary/${s.source_entry_id}`}>mục từ điển</Link>
               : <a href={s.source_url ?? ""} target="_blank" rel="noreferrer">{s.source_url}</a>}</span>
             <ReviewActions path={`suggestions/${s.id}`} initial={s.candidate_ede} />
           </li>

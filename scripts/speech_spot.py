@@ -3,6 +3,7 @@
 
     python scripts/speech_spot.py emit     # chạy mô hình CTC, lưu xác suất (chậm: khoảng bằng thời lượng video trên CPU)
     python scripts/speech_spot.py build    # dò cụm, chọn ngưỡng bằng mồi nhử, cắt clip, ghi manifest
+    python scripts/speech_spot.py pairs    # xuất mọi cặp chữ Ê Đê - Việt trên slide, kể cả cụm không có giọng đọc
 
 Chọn ngưỡng: mỗi slide dò thêm các cụm MỒI NHỬ cùng độ dài lấy từ video khác (không xuất hiện trong video này). Mồi
 nhử lọt qua ngưỡng là báo nhầm, nên tỉ lệ mồi nhử / cụm thật ước lượng phần clip sai. Ngưỡng là mức lỏng nhất mà tỉ lệ
@@ -17,6 +18,7 @@ import argparse
 import json
 import random
 import sys
+from collections import Counter
 from difflib import SequenceMatcher
 from pathlib import Path
 
@@ -52,12 +54,17 @@ def emit(args) -> None:
         print(f"{vid}: {len(audio) / sd.SR / 60:.1f} phút", flush=True)
 
 
+def broken(text: str) -> bool:
+    return any(sd.lost_vowel(w) for w in text.split())
+
+
 def slide_phrases(slide: dict) -> dict[str, dict]:
     """Các cụm Ê Đê khác nhau trên slide, khoá là chữ đã bỏ dấu."""
     out: dict[str, dict] = {}
     for pair in slide["pairs"]:
         key = ede_ctc.romanize(pair["ede"])
-        if len(key) >= MIN_CHARS and is_valid_ede(pair["ede"]) and "/" not in pair["ede"]:  # chữ số, "A/B" không đọc như viết
+        # chữ số, "A/B" không đọc như viết; từ mất nguyên âm là chữ chắc chắn sai
+        if len(key) >= MIN_CHARS and is_valid_ede(pair["ede"]) and "/" not in pair["ede"] and not broken(pair["ede"]):
             out.setdefault(key, pair)
     return out
 
@@ -134,8 +141,7 @@ def build(args) -> None:
         thresholds.append({"chars": f"{lo}-{hi}", "threshold": t, "estimated_fdr": round(fdr, 3),
                            "kept": len(ok), "found": len(r)})
 
-    for old in (OUT / "clips").glob("*/*.wav"):
-        old.unlink()
+    # không xoá clip cũ: clip đã duyệt trong database còn trỏ tới file; cùng một đoạn luôn ra cùng tên file
     rows_out = []
     for vid in slides:
         mine = sorted((h for h in kept if h["video_id"] == vid), key=lambda h: -h["score"])
@@ -169,14 +175,46 @@ def build(args) -> None:
     print(json.dumps(stats, ensure_ascii=False, indent=1))
 
 
+def pairs(args) -> None:
+    """Dữ liệu chữ: mỗi cụm Ê Đê một dòng, kèm nghĩa, video, đã có trong từ điển chưa và số mẫu giọng."""
+    data = json.loads((sd.ROOT / "data" / "dictionary" / "dictionary_full.json").read_text(encoding="utf-8"))["entries"]
+    known = {e["headword"].lower() for e in data} | {x["ede"].lower().strip(" .?!") for e in data for s in e["senses"]
+                                                     for x in s.get("examples") or []}
+    voices = Counter(r["text"].lower() for r in sd.read_jsonl(OUT / "manifest.jsonl"))
+    languages, vocab = slide_text.Languages(), sd.EdeVocab.load()
+    rows: dict[str, dict] = {}
+    for vid in sd.video_ids(args.video):
+        cues = sd.read_jsonl(sd.INTERIM / vid / "cues.jsonl")
+        info = json.loads((sd.VIDEOS / vid / "info.json").read_text(encoding="utf-8"))
+        for slide in sd.read_jsonl(sd.INTERIM / vid / "slides_raw.jsonl"):
+            text_vi = " ".join(c["text"] for c in cues if c["start"] < slide["end"] and c["end"] > slide["start"])
+            for p in slide_text.parse_slide(slide, languages, vocab):
+                key = p["ede"].lower()
+                if not is_valid_ede(p["ede"]) or broken(p["ede"]):
+                    continue
+                row = rows.setdefault(key, {"ede": p["ede"], "vi": "", "ocr_conf": p["conf"], "source": None,
+                                            "license": info.get("rights", {}).get("license"), "videos": [],
+                                            "in_dictionary": key in known, "recordings": voices[key], "status": "pending"})
+                if p["vi"] and not row["vi"]:
+                    row["vi"] = better_vietnamese(p["vi"], text_vi)
+                    row["source"] = f"{info.get('webpage_url')}&t={int(slide['start'])}s"
+                if vid not in row["videos"]:
+                    row["videos"].append(vid)
+    out = sorted(rows.values(), key=lambda r: r["ede"].lower())
+    sd.write_jsonl(OUT / "pairs.jsonl", out)
+    print(json.dumps({"phrases": len(out), "with_vi": sum(bool(r["vi"]) for r in out),
+                      "not_in_dictionary": sum(not r["in_dictionary"] for r in out),
+                      "with_recording": sum(r["recordings"] > 0 for r in out)}, ensure_ascii=False))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("cmd", choices=["emit", "build"])
+    parser.add_argument("cmd", choices=["emit", "build", "pairs"])
     parser.add_argument("--video")
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--max-fdr", type=float, default=0.05, help="tỉ lệ clip sai ước lượng tối đa")
     args = parser.parse_args()
-    emit(args) if args.cmd == "emit" else build(args)
+    {"emit": emit, "build": build, "pairs": pairs}[args.cmd](args)
 
 
 if __name__ == "__main__":

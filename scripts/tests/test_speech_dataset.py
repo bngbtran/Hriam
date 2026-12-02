@@ -243,3 +243,9 @@ def test_crops_and_states_on_generated_video(tmp_path):
     assert len(spans) == 2
     assert abs(spans[0][0] - 1) <= 0.2 and abs(spans[0][1] - 3) <= 0.2
     assert abs(spans[1][0] - 4) <= 0.2 and abs(spans[1][1] - 5) <= 0.2
+
+
+def test_words_without_vowel_are_flagged_and_answer_markers_removed():
+    import slide_text
+    assert all(sd.lost_vowel(w) for w in ("m", "Dm")) and not any(sd.lost_vowel(w) for w in ("mŏ", "m'ai", "!"))
+    assert slide_text.tidy("A. Kđul kngan") == "Kđul kngan" and slide_text.tidy("Adiê") == "Adiê"

@@ -87,8 +87,8 @@ def cut_text(text: str, fraction: float) -> tuple[str, str]:
 
 
 def tidy(text: str) -> str:
-    """Bỏ số thứ tự, gạch đầu dòng, dấu ngoặc và dấu hai chấm thừa ở hai đầu."""
-    text = re.sub(r"^\s*(?:[-–•·*+]+|\d{1,2}\s*[.)])\s*", "", sd.clean_text(text))
+    """Bỏ số thứ tự, ký hiệu đáp án (A. B. C. D.), gạch đầu dòng, dấu ngoặc và dấu hai chấm thừa ở hai đầu."""
+    text = re.sub(r"^\s*(?:[-–•·*+]+|\d{1,2}\s*[.)]|[A-D][.)](?=\s))\s*", "", sd.clean_text(text))
     return text.strip(" :()-–•.,")
 
 

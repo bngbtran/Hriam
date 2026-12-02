@@ -51,6 +51,8 @@ Brief gợi ý nhóm Chăm, nhưng Jarai, Chăm Đông, Chăm Tây, Ra Glai Bắ
 
 ### D4. Dữ liệu hiện có chưa train được TTS
 
+*Đã được D8 thay thế: cách căn khớp và số liệu dưới đây là của bản đầu.*
+
 - Repo Hriăm có 2.616 clip cắt từ 11 video, nhưng **0 clip có lời Ê Đê đã duyệt**.
 - Audio trộn lời giảng tiếng Việt với tiếng Ê Đê, chưa tách. Con số 1,56 giờ là tổng các clip chờ chép lời, không phải 1,56 giờ tiếng Ê Đê.
 - Căn khớp tự động thử trên một video chỉ giữ được 31/175 đơn vị, phần lớn là đoạn rất ngắn. Một phần nguyên nhân là chữ OCR sai, nên cần thử lại với PaddleOCR.
@@ -75,9 +77,9 @@ Dữ liệu số hoá từ Từ điển Êđê – Việt (bản chép từ scan
 |---|---|
 | `config/ede_alphabet.py` | `backend/app/core/ede_alphabet.py`, vì backend deploy riêng lên Hugging Face |
 | bảng `entries` | `lexical_entries`, `lexical_senses` (đã có) |
-| bảng `suggestions`, `reviews`, `audio_clips` | `backend/app/models/speech.py`, migration `0002` |
+| bảng `suggestions`, `reviews`, `audio_clips` | `backend/app/models/speech.py`, migration `0003` |
 | `config/videos.yaml` | `config/videos.yaml` |
-| `src/audio_pipeline/` | `scripts/speech_dataset.py`, `scripts/speech_align.py` |
+| `src/audio_pipeline/` | `scripts/speech_dataset.py`, `scripts/slide_text.py`, `scripts/speech_spot.py` |
 | Python 3.11 | 3.12, theo Dockerfile đang chạy |
 
 Database tự chặn đề xuất không có nguồn, và chặn lượt duyệt "Sửa" mà không có nội dung sửa.
@@ -89,3 +91,17 @@ Nhóm xác nhận đã xin phép kênh Ama Sakin. `config/videos.yaml` ghi `perm
 Còn thiếu:
 - Bằng chứng xin phép, lưu vào `docs/permissions/` rồi điền `evidence`.
 - Phép dùng **giọng** để train TTS. `voice_consent` đang là `false`; cần hỏi người nói trước Phase 4.
+
+### D8. Lấy data và giọng từ 11 video bài giảng (03/12/2026)
+
+Mục đích là lấy dữ liệu, không làm video. Từ 11 video có hai loại:
+
+| Dữ liệu | File | Số lượng | Vào dự án |
+|---|---|---|---|
+| Chữ trên slide (Ê Đê, nghĩa Việt) | `data/speech/tts/pairs.jsonl` | 281 cụm, 139 cụm có nghĩa, 191 cụm chưa có trong từ điển | `import-pairs`: hàng chờ duyệt từ điển |
+| Giọng đọc đúng cụm đó | `data/speech/tts/manifest.jsonl` và file wav | 349 mẫu, 7,4 phút, 104 cụm khác nhau | `import-clips`: hàng chờ duyệt giọng |
+
+- **Tìm giọng:** mô hình CTC đa ngữ dò từng cụm trên slide trong audio của chính slide đó. Ngưỡng nhận chọn bằng cụm mồi nhử, tỉ lệ ghép nhầm ước lượng không quá 5%. Chưa có người nghe kiểm chứng.
+- **Chữ OCR rụng nguyên âm** ("m hĕ?" thay cho "mŏ hĕ?") bị loại. Đã thử tự điền theo ngữ cảnh nhưng ra "mă hĕ?", nên không dùng.
+- **Nhận dạng** là xếp hạng câu trong danh sách đã duyệt, không phải chép lời bất kỳ. Giao diện luôn để người nói chọn.
+- **Đọc:** ưu tiên giọng người thật đã duyệt, rồi tới mô hình của dự án, cuối cùng là giọng Ba Na. 7,4 phút là ít để train giọng riêng, nên chỉ tinh chỉnh từ giọng Ba Na và chỉ thay khi qua quality gate.

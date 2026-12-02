@@ -5,11 +5,14 @@ không có nguồn thì không tạo đề xuất. Người bản ngữ duyệt 
 """
 from __future__ import annotations
 
+import json
 import uuid
+from pathlib import Path
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from ..core.config import ROOT
 from ..core.db import utcnow
 from ..core.deps import audit, permissions_of
 from ..core.ede_alphabet import is_valid_ede
@@ -90,6 +93,25 @@ def generate(db: Session, actor: User, vi_word: str, synonyms: list[str]) -> dic
             created.append(row)
     trace.finish(origin, f"{len(created)} đề xuất", ["target1", model or "manual"], skipped=skipped)
     return {"created": [view(s) for s in created], "skipped": skipped, "trace_id": trace.id}
+
+
+PAIRS = ROOT / "data" / "speech" / "tts" / "pairs.jsonl"
+
+
+def import_pairs(db: Session, path: Path = PAIRS) -> dict:
+    """Cặp chữ trên slide bài giảng (scripts/speech_spot.py pairs) -> đề xuất chờ duyệt. Chạy lại không tạo trùng."""
+    report = {"imported": 0, "skipped": 0}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        row = json.loads(line)
+        vi, ede = nfc(row["vi"]).strip(), nfc(row["ede"]).strip()
+        if (not vi or row["in_dictionary"] or validate_candidate(ede, row["source"], None)
+                or db.scalar(select(Suggestion.id).where(Suggestion.vi_word == vi, Suggestion.candidate_ede == ede))):
+            report["skipped"] += 1
+            continue
+        db.add(Suggestion(vi_word=vi, candidate_ede=ede, source_url=row["source"], license=row.get("license")))
+        db.flush()
+        report["imported"] += 1
+    return report
 
 
 def view(s: Suggestion) -> dict:

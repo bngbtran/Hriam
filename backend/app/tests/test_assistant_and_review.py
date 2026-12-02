@@ -317,3 +317,14 @@ def test_expert_questions_have_no_private_fields(client):
     with SessionLocal() as db:
         assert db.scalar(select(ExpertQuestion)).asked_by is None
     assert agent.route_by_rules("phong tục cưới hỏi thế nào?")[0] == "escalate"
+
+
+def test_slide_pairs_become_pending_suggestions_once(client, tmp_path):
+    row = {"ede": "Hjan hlĭm", "vi": "Mưa dầm", "source": "https://www.youtube.com/watch?v=x&t=5s", "in_dictionary": False}
+    path = tmp_path / "pairs.jsonl"
+    path.write_text("\n".join(json.dumps(r) for r in (row, {**row, "ede": "Adiê", "in_dictionary": True}, {**row, "vi": ""},
+                                                      {**row, "ede": "Hjan 5", "source": None})), encoding="utf-8")
+    with SessionLocal() as db:
+        assert suggestions.import_pairs(db, path) == {"imported": 1, "skipped": 3}
+        assert suggestions.import_pairs(db, path)["imported"] == 0
+        db.rollback()

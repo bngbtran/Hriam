@@ -477,6 +477,12 @@ def _marks_as_breve(word: str) -> str:
                    for i, c in enumerate(nfd))
 
 
+def lost_vowel(word: str) -> bool:
+    """Từ chỉ có phụ âm: OCR đã làm rụng nguyên âm ("mŏ hĕ" -> "m hĕ"). Không tự điền: ngữ cảnh hay chọn sai."""
+    letters = [c for c in unicodedata.normalize("NFD", word.lower()) if c.isalpha()]
+    return bool(letters) and not set(letters) & set("aeiouy")
+
+
 class EdeVocab:
     """Kho từ Ê Đê (Kinh Thánh + từ điển) để sửa chữ OCR: tìm từ trong kho có cùng chữ khi bỏ dấu, chọn từ
     có dấu giống nhất (rồi đến từ hay gặp hơn). Từ đã có trong kho thì giữ nguyên."""

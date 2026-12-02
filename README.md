@@ -54,6 +54,26 @@ npm run dev                             # http://127.0.0.1:5173 (tự chuyển /
 - Gemini (tuỳ chọn): đặt `GEMINI_API_KEY` trong `backend/.env`. `MT_PROVIDER=local` chỉ dùng mô hình cục bộ; `auto` dùng mô hình cục bộ trước, thiếu hoặc lỗi thì Gemini; `gemini` dùng Gemini trước, lỗi thì rơi về mô hình cục bộ. Khi dùng Gemini, văn bản được gửi ra ngoài (Google) và giao diện ghi rõ điều này.
 - Gán vai trò: `python -m app.cli grant --username lan --role language_expert`, hoặc trong Quản trị → Người dùng.
 
+## Giọng nói và trợ lý
+
+- `/assistant`: trợ lý tra từ, đọc mẫu, luyện đọc. Từ Ê Đê chỉ lấy từ từ điển đã duyệt. Không có LLM vẫn chạy bằng luật.
+- `/conversation`: phòng hội thoại hai thiết bị, nói tiếng Ê Đê rồi chọn câu máy nghe được.
+- `/admin/native-review`: người bản ngữ duyệt mẫu giọng, từ và câu mới, câu hỏi.
+
+Lấy data và giọng từ video trong `config/videos.yaml` (chi tiết: [docs/decisions.md](docs/decisions.md), mục D8):
+
+```bash
+pip install -r requirements-speech.txt
+python scripts/speech_dataset.py download   # rồi region, ocr, segment
+python scripts/slide_text.py                # chữ trên slide, cần env có paddleocr
+python scripts/speech_spot.py emit          # nghe audio, chậm
+python scripts/speech_spot.py build         # mẫu giọng kèm chữ
+python scripts/speech_spot.py pairs         # cặp chữ Ê Đê - Việt
+cd backend
+python -m app.cli import-clips
+python -m app.cli import-pairs
+```
+
 ## Deploy
 
 Vercel (giao diện) + backend và mô hình chạy trên máy một thành viên, mở ra Internet qua Cloudflare Tunnel + Supabase (database): [docs/DEPLOY.md](docs/DEPLOY.md).
