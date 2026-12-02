@@ -1,63 +1,127 @@
 {
- "clips": 101,
- "phrases": 6614,
- "top1": 0.683,
- "top5": 0.733,
- "best_bonus_overall": 2.5,
+ "clips": 230,
+ "phrases": 6661,
+ "top1": 0.922,
+ "top5": 0.983,
+ "best_bonus_overall": 2.0,
  "by_bonus": {
   "0.0": [
-   0.584,
-   0.713
+   0.639,
+   0.765
   ],
   "0.5": [
-   0.614,
-   0.733
+   0.743,
+   0.861
   ],
   "1.0": [
-   0.644,
-   0.733
+   0.83,
+   0.917
   ],
   "1.5": [
-   0.673,
-   0.743
+   0.87,
+   0.961
   ],
   "2.0": [
-   0.703,
-   0.743
+   0.922,
+   0.983
   ],
   "2.5": [
-   0.733,
-   0.752
+   0.935,
+   0.983
   ],
   "3.0": [
-   0.713,
-   0.752
+   0.935,
+   0.983
   ]
  },
  "folds": [
   {
    "video": "WL7wxZxDf9k",
-   "clips": 38,
-   "bonus": 0.5,
-   "top1": 0.5,
-   "top5": 0.632,
-   "top5_without_bonus": 0.605
+   "clips": 21,
+   "bonus": 2.0,
+   "top1": 0.857,
+   "top5": 1.0,
+   "top5_without_bonus": 0.524
   },
   {
    "video": "YDq-98IXpM0",
-   "clips": 49,
-   "bonus": 2.5,
-   "top1": 0.796,
-   "top5": 0.796,
-   "top5_without_bonus": 0.796
+   "clips": 30,
+   "bonus": 2.0,
+   "top1": 1.0,
+   "top5": 1.0,
+   "top5_without_bonus": 0.9
   },
   {
    "video": "_zG_oTnxMcc",
-   "clips": 14,
-   "bonus": 2.5,
-   "top1": 0.786,
-   "top5": 0.786,
-   "top5_without_bonus": 0.714
+   "clips": 10,
+   "bonus": 2.0,
+   "top1": 1.0,
+   "top5": 1.0,
+   "top5_without_bonus": 0.6
+  },
+  {
+   "video": "a13pF11Y6rY",
+   "clips": 15,
+   "bonus": 2.0,
+   "top1": 1.0,
+   "top5": 1.0,
+   "top5_without_bonus": 0.933
+  },
+  {
+   "video": "dGpDS-SZzjs",
+   "clips": 38,
+   "bonus": 2.0,
+   "top1": 0.974,
+   "top5": 1.0,
+   "top5_without_bonus": 0.816
+  },
+  {
+   "video": "gzHXnbMRCfo",
+   "clips": 36,
+   "bonus": 2.0,
+   "top1": 0.694,
+   "top5": 0.917,
+   "top5_without_bonus": 0.667
+  },
+  {
+   "video": "j-SmDdj0yxU",
+   "clips": 1,
+   "bonus": 2.0,
+   "top1": 1.0,
+   "top5": 1.0,
+   "top5_without_bonus": 1.0
+  },
+  {
+   "video": "jUUY2JoBVtw",
+   "clips": 20,
+   "bonus": 2.0,
+   "top1": 0.95,
+   "top5": 1.0,
+   "top5_without_bonus": 0.75
+  },
+  {
+   "video": "uvifz01BDs8",
+   "clips": 34,
+   "bonus": 2.0,
+   "top1": 0.971,
+   "top5": 0.971,
+   "top5_without_bonus": 0.912
+  },
+  {
+   "video": "xiqbzrjeQ9E",
+   "clips": 15,
+   "bonus": 2.0,
+   "top1": 1.0,
+   "top5": 1.0,
+   "top5_without_bonus": 0.6
+  },
+  {
+   "video": "ygGSnQhSTuM",
+   "clips": 10,
+   "bonus": 2.0,
+   "top1": 0.9,
+   "top5": 1.0,
+   "top5_without_bonus": 0.7
   }
  ]
 }
