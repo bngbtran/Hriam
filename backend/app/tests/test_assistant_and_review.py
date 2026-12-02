@@ -260,6 +260,25 @@ def test_approved_clip_becomes_the_voice_and_training_data(client, clip, tmp_pat
         assert clips.export_dataset(db, tmp_path / "train.jsonl")["clips"] == 1
 
 
+def test_unreviewed_clip_is_played_with_a_label_until_rejected(client, clip, monkeypatch):
+    from types import SimpleNamespace
+
+    from app.integrations.asr import asr
+    monkeypatch.setattr(clips, "settings", SimpleNamespace(use_pending_clips=True))
+    with SessionLocal() as db:
+        db.get(AudioClip, uuid.UUID(clip)).text_suggested = "Êsei hlơr"
+        db.commit()
+        assert ("Êsei hlơr", "Cơm", False) in asr.phrases(db)
+    params = {"text": "êsei hlơr"}
+    assert client.get("/api/v1/speech/pronounce.wav", params=params).headers["x-voice"] == "human-unreviewed"
+    assert client.get("/api/v1/speech/pronounce", params=params).json()["data"]["voice"] == "Người bản ngữ đọc (chưa duyệt)"
+    expert = make_user(client, "chuyengia", ("language_expert",))
+    client.post(f"/api/v1/review/clips/{clip}", headers=expert["headers"], json={"decision": "wrong"})
+    assert client.get("/api/v1/speech/pronounce.wav", params=params).status_code == 503
+    with SessionLocal() as db:
+        assert "Êsei hlơr" not in [p for p, *_ in asr.phrases(db)]
+
+
 def test_clip_correction_must_be_ede(client, clip):
     expert = make_user(client, "chuyengia", ("language_expert",))
     url = f"/api/v1/review/clips/{clip}"

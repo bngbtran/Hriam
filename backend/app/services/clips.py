@@ -8,7 +8,7 @@ from pathlib import Path
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from ..core.config import ROOT
+from ..core.config import ROOT, settings
 from ..core.deps import audit
 from ..core.ede_alphabet import is_valid_ede
 from ..core.errors import AppError, not_found
@@ -69,12 +69,18 @@ def review(db: Session, reviewer: User, clip_id: uuid.UUID, decision: str, corre
     return clip
 
 
+def usable_statuses() -> list[str]:
+    """Trạng thái clip được dùng trên web. Clip bị chấm Sai không bao giờ được dùng."""
+    return ["approved", "pending"] if settings.use_pending_clips else ["approved"]
+
+
 def recording_of(db: Session, text: str) -> AudioClip | None:
-    """Bản ghi người thật đã duyệt đọc đúng câu này, lấy clip khớp tốt nhất."""
+    """Bản ghi người thật đọc đúng câu này: ưu tiên clip đã duyệt, rồi clip khớp tốt nhất."""
     key = search_key(text).strip(" .,!?")
-    rows = db.scalars(select(AudioClip).where(AudioClip.status == "approved", func.length(AudioClip.text).between(
-        len(key) - 3, len(key) + 3)).order_by(AudioClip.aligned_score.desc()))
-    return next((c for c in rows if search_key(c.text).strip(" .,!?") == key), None)
+    spoken = func.coalesce(AudioClip.text, AudioClip.text_suggested)
+    rows = db.scalars(select(AudioClip).where(AudioClip.status.in_(usable_statuses()), func.length(spoken).between(
+        len(key) - 3, len(key) + 3)).order_by(AudioClip.status != "approved", AudioClip.aligned_score.desc()))
+    return next((c for c in rows if search_key(c.text or c.text_suggested).strip(" .,!?") == key), None)
 
 
 def export_dataset(db: Session, path: Path = DATASET) -> dict:

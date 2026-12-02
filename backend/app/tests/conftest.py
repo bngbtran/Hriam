@@ -12,6 +12,7 @@ os.environ["STORAGE_DIR"] = str(_tmp / "storage")
 os.environ["MT_ENABLED"] = "false"
 os.environ["TTS_ENABLED"] = "false"
 os.environ["ASR_ENABLED"] = "false"
+os.environ["USE_PENDING_CLIPS"] = "false"
 os.environ["LLM_API_KEY"] = ""
 os.environ["LANGFUSE_HOST"] = ""
 os.environ["GEMINI_API_KEY"] = ""  # test không bao giờ gọi dịch vụ ngoài, kể cả khi backend/.env có key

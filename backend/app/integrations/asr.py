@@ -1,4 +1,4 @@
-"""Nghe tiếng Ê Đê: xếp hạng các câu trong danh sách (từ điển, câu ví dụ, clip đã duyệt) theo mức khớp với audio.
+"""Nghe tiếng Ê Đê: xếp hạng các câu trong danh sách (từ điển, câu ví dụ, câu trong bài giảng) theo mức khớp với audio.
 
 Chưa phải nhận dạng câu bất kỳ: câu không có trong danh sách sẽ ra câu gần giống nhất. Vì vậy giao diện luôn đưa vài
 lựa chọn để người nói xác nhận, không tự gửi đi. Audio chỉ xử lý trong bộ nhớ, không lưu.
@@ -10,12 +10,13 @@ import sys
 import threading
 from dataclasses import dataclass
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..core.config import ROOT, settings
 from ..core.errors import AppError
 from ..models import AudioClip
+from ..services import clips
 from ..services.lexicon import term_index
 
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -37,28 +38,32 @@ class AsrAdapter:
     def __init__(self) -> None:
         self._listener = None
         self._lock = threading.Lock()
-        self._phrases: list[tuple[str, str]] = []
+        self._phrases: list[tuple[str, str, bool]] = []
         self._version = None
 
     def info(self) -> AsrInfo:
         return AsrInfo(available=settings.asr_enabled)
 
-    def phrases(self, db: Session) -> list[tuple[str, str]]:
-        """(câu Ê Đê, nghĩa) đã duyệt, không trùng."""
+    def phrases(self, db: Session) -> list[tuple[str, str, bool]]:
+        """(câu Ê Đê, nghĩa, đã duyệt chưa), không trùng. Câu đã duyệt được ưu tiên."""
         term_index.ensure(db)
-        approved = db.execute(select(AudioClip.text, AudioClip.text_vi).where(AudioClip.status == "approved")).all()
-        version = (term_index.version, len(approved))
+        rows = db.execute(select(func.coalesce(AudioClip.text, AudioClip.text_suggested), AudioClip.text_vi, AudioClip.status)
+                          .where(AudioClip.status.in_(clips.usable_statuses()))).all()
+        version = (term_index.version, len(rows), sum(status == "approved" for *_, status in rows))
         if version != self._version:
-            seen: dict[str, tuple[str, str]] = {}
-            for ede, vi in approved:
-                seen.setdefault(ede.lower(), (ede, vi or ""))
+            seen: dict[str, tuple[str, str, bool]] = {}
+            for ede, vi, status in rows:
+                if status == "approved":
+                    seen.setdefault(ede.lower(), (ede, vi or "", True))
             for items in term_index.ede.values():
                 for i in items:
                     if i["status"] == "verified":
-                        seen.setdefault(i["form"].lower(), (i["form"], i["text"]))
+                        seen.setdefault(i["form"].lower(), (i["form"], i["text"], True))
             for _, _, ede, vi, _ in term_index.examples:
                 if len(ede.split()) <= MAX_WORDS:
-                    seen.setdefault(ede.lower(), (ede, vi))
+                    seen.setdefault(ede.lower(), (ede, vi, True))
+            for ede, vi, _ in rows:
+                seen.setdefault(ede.lower(), (ede, vi or "", False))
             self._phrases, self._version = list(seen.values()), version
         return self._phrases
 
@@ -89,9 +94,9 @@ class AsrAdapter:
             if self._listener is None:
                 self._listener = ede_ctc.Listener()
             logp = self._listener.logp(audio)
-        ranked = ede_ctc.rank(logp, [p for p, _ in phrases], top)
+        ranked = ede_ctc.rank(logp, [p for p, *_ in phrases], top)
         return {"heard": ede_ctc.greedy(logp),
-                "candidates": [{"text": phrases[i][0], "vi": phrases[i][1], "confidence": c} for i, c in ranked]}
+                "candidates": [dict(zip(("text", "vi", "reviewed"), phrases[i])) | {"confidence": c} for i, c in ranked]}
 
 
 asr = AsrAdapter()

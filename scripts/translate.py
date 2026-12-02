@@ -54,11 +54,18 @@ def decode_ede(tokenizer, ids) -> list[str]:
     return [re.sub(r"(^|[.!?]\s+)ƀ", lambda m: m.group(1) + "Ƀ", t) for t in texts]
 
 
+def load_tokenizer(model: str, **langs):
+    try:
+        return AutoTokenizer.from_pretrained(model, **langs)
+    except AttributeError:  # transformers 4 không đọc được danh sách extra_special_tokens do transformers 5 lưu
+        return AutoTokenizer.from_pretrained(model, extra_special_tokens={}, **langs)
+
+
 class Translator:
     def __init__(self, model: str, direction: str, beams: int):
         src, tgt = DIRECTIONS[direction]
         self.device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
-        self.tokenizer = AutoTokenizer.from_pretrained(model, src_lang=LANG_CODES[src], tgt_lang=LANG_CODES[tgt])
+        self.tokenizer = load_tokenizer(model, src_lang=LANG_CODES[src], tgt_lang=LANG_CODES[tgt])
         self.model = AutoModelForSeq2SeqLM.from_pretrained(model).to(self.device).eval()
         self.model.generation_config.max_length = None
         self.target_id = self.tokenizer.convert_tokens_to_ids(LANG_CODES[tgt])

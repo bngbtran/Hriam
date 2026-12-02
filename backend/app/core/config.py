@@ -57,6 +57,8 @@ class Settings:
     # Đọc chữ Ê Đê (scripts/ede_tts.py): cách đọc luôn có; âm thanh cần mô hình TTS (tải từ Hugging Face lần đầu)
     tts_enabled: bool = _env("TTS_ENABLED", "true").lower() == "true"
     tts_rate: float = float(_env("TTS_RATE", "0.85"))
+    # Phát và nhận dạng cả mẫu giọng người thật chưa duyệt (có nhãn "chưa duyệt"). false: chỉ dùng mẫu đã duyệt
+    use_pending_clips: bool = _env("USE_PENDING_CLIPS", "true").lower() == "true"
     # Giọng đọc: thư mục mô hình đã fine-tune hoặc repo Hugging Face. Trống: models/tts-ede nếu có, không thì giọng Ba Na
     tts_model: str = _env("TTS_MODEL", "")
     tts_preload: bool = _env("TTS_PRELOAD", "false").lower() == "true"  # nạp sẵn khi khởi động (lần đầu mất ~45 s)

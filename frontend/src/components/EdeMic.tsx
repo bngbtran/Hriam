@@ -6,7 +6,7 @@ import { api } from "../lib/api";
 import { useRecorder } from "../lib/record";
 import { ErrorBox } from "./ui";
 
-interface Heard { heard: string; candidates: { text: string; vi: string; confidence: number }[] }
+interface Heard { heard: string; candidates: { text: string; vi: string; reviewed: boolean; confidence: number }[] }
 
 export function EdeMic({ onPick, onStart, disabled }: { onPick: (text: string) => void; onStart?: () => void; disabled?: boolean }) {
   const [heard, setHeard] = useState<Heard | null>(null);
@@ -29,7 +29,7 @@ export function EdeMic({ onPick, onStart, disabled }: { onPick: (text: string) =
             : <p className="muted small">Chưa nhận ra câu nào. Hãy nói lại hoặc nhập bằng chữ.</p>}
           {heard.candidates.map((c) => (
             <button type="button" key={c.text} className="btn ghost" onClick={() => { onPick(c.text); setHeard(null); }}>
-              <span lang="rad"><b>{c.text}</b></span>{c.vi && <span className="muted small">{c.vi}</span>}
+              <span lang="rad"><b>{c.text}</b></span>{(c.vi || !c.reviewed) && <span className="muted small">{[c.vi, !c.reviewed && "chưa duyệt"].filter(Boolean).join(" · ")}</span>}
             </button>
           ))}
           <button type="button" className="link" onClick={() => setHeard(null)}>Không có câu nào đúng</button>

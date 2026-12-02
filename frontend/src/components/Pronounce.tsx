@@ -1,4 +1,4 @@
-// Nút nghe tiếng Ê Đê và dòng gợi ý cách đọc. Có bản ghi người thật đã duyệt thì phát bản đó, không thì giọng máy.
+// Nút nghe tiếng Ê Đê và dòng gợi ý cách đọc. Có bản ghi người thật thì phát bản đó (ghi rõ nếu chưa duyệt), không thì giọng máy.
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { api, apiUrl } from "../lib/api";

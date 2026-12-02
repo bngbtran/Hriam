@@ -44,9 +44,11 @@ def pronounce(text: str = Query(..., description="chữ Ê Đê"), db: Session =
     """Cách đọc gần đúng bằng chữ tiếng Việt, và giọng sẽ dùng khi phát âm thanh."""
     text = _clean(text)
     info = tts.info()
-    human = clips.recording_of(db, text) is not None
+    clip = clips.recording_of(db, text)
+    human, reviewed = clip is not None, clip is not None and clip.status == "approved"
+    voice = "Người bản ngữ đọc" + ("" if reviewed else " (chưa duyệt)") if human else info.voice
     return ok(tts.reading(text) | {"audio_available": human or info.available, "human": human,
-                                   "voice": "Người bản ngữ đọc" if human else info.voice, "version": info.version})
+                                   "reviewed": reviewed, "voice": voice, "version": info.version})
 
 
 @router.get("/speech/pronounce.wav", response_class=Response)
@@ -57,7 +59,8 @@ def pronounce_wav(request: Request, text: str = Query(..., description="chữ Ê
     start = time.perf_counter()
     if clip := clips.recording_of(db, text):
         SPEECH.labels("tts", "human").observe(time.perf_counter() - start)
-        return FileResponse(clips.audio_file(clip), media_type="audio/wav", headers={"X-Voice": "human"})
+        voice = "human" if clip.status == "approved" else "human-unreviewed"
+        return FileResponse(clips.audio_file(clip), media_type="audio/wav", headers={"X-Voice": voice})
     if not settings.tts_enabled:
         raise AppError(503, "TTS_DISABLED", "Chức năng đọc thành tiếng đang tắt.")
     if not is_valid_ede("".join(c for c in text if not c.isdigit())):
