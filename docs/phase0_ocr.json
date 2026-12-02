@@ -1,0 +1,32 @@
+{
+ "easyocr": {
+  "raw": {
+   "char_accuracy": 0.9332,
+   "chars": 1452,
+   "special_correct": 0,
+   "special_total": 46
+  },
+  "caron_to_breve": {
+   "char_accuracy": 0.9332,
+   "chars": 1452,
+   "special_correct": 0,
+   "special_total": 46
+  },
+  "seconds_median": 1.94
+ },
+ "paddle": {
+  "raw": {
+   "char_accuracy": 0.9146,
+   "chars": 1452,
+   "special_correct": 14,
+   "special_total": 46
+  },
+  "caron_to_breve": {
+   "char_accuracy": 0.9311,
+   "chars": 1452,
+   "special_correct": 36,
+   "special_total": 46
+  },
+  "seconds_median": 6.455
+ }
+}

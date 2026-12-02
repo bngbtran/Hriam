@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import uuid
 from contextvars import ContextVar
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from fastapi import FastAPI, Request
@@ -32,7 +32,7 @@ def forbidden(message: str = "Bạn không có quyền thực hiện thao tác n
 
 
 def meta() -> dict:
-    return {"request_id": request_id_var.get(), "timestamp": datetime.now(timezone.utc).isoformat()}
+    return {"request_id": request_id_var.get(), "timestamp": datetime.now(UTC).isoformat()}
 
 
 def ok(data: Any, status: int = 200, extra_meta: dict | None = None) -> JSONResponse:

@@ -3,6 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { EdeKeyboard } from "../../components/EdeKeyboard";
+import { Pronounce } from "../../components/Pronounce";
 import { Badge, ErrorBox } from "../../components/ui";
 import { api, errorText } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
@@ -69,6 +70,7 @@ export function TranslatePage() {
               {source === "ede" && <EdeKeyboard target={input} onChange={setText} />}
               <div className="pane-foot">
                 <span className="muted small">{text.length}/1000 · Ctrl+Enter để dịch</span>
+                {source === "ede" && <Pronounce text={text} showReading={false} />}
                 <span className="spacer" />
                 <button className="btn primary" onClick={submit} disabled={!text.trim() || run.isPending}>
                   {run.isPending ? "Đang dịch…" : "Dịch"}
@@ -82,6 +84,7 @@ export function TranslatePage() {
               {result && (
                 <div className="pane-foot">
                   <Badge status={result.translation_status} />
+                  {target === "ede" && <Pronounce text={result.translated_text} showReading={false} />}
                   <span className="muted small">{result.seconds}s</span>
                   <span className="spacer" />
                   <button className="icon" title="Sao chép" aria-label="Sao chép bản dịch" onClick={() => {
@@ -162,6 +165,7 @@ function Details({ result }: { result: Translation }) {
             {result.translation_status === "machine_draft" && <>Mô hình {result.model_version}, chạy trên máy chủ dự án, không gửi dữ liệu ra ngoài.</>}
             {result.translation_status === "verified_memory" && <>Câu đã được duyệt trong kho câu song ngữ.</>}
             {result.translation_status === "expert_verified" && <>Mục từ đã được chuyên gia ngôn ngữ xác minh.</>}
+            {result.translation_status === "dictionary_approved" && <>Lấy từ từ điển nhóm dự án đã duyệt. Nhiều từ cách nhau bằng dấu “;” là các cách nói khác nhau.</>}
             {result.translation_status === "needs_review" && <>Ghép nghĩa từng từ theo từ điển, chưa theo ngữ pháp.</>}
           </p>
         </section>

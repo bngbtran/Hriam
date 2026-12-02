@@ -307,3 +307,8 @@ h2.big { font-size: clamp(30px, 4vw, 44px); margin-bottom: 12px; }
   .brand-tag { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .spin { animation: none; } .swap, .link-card, .entry-card { transition: none; } }
+
+/* Nút nghe cách đọc chữ Ê Đê */
+.pronounce { display: inline-flex; align-items: center; gap: 8px; vertical-align: middle; }
+.pronounce .field-error { margin: 0; }
+.entry-reading { margin: -4px 0 12px; }

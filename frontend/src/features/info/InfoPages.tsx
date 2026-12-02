@@ -17,8 +17,8 @@ export function AboutPage() {
         <li>Bài đăng công khai không mặc nhiên trở thành dữ liệu huấn luyện.</li>
       </ul>
       <h2>Dữ liệu hiện có</h2>
-      <p>Từ điển được số hoá từ cuốn Từ điển Êđê – Việt (bản scan, thiếu trang sách 146–147). Các nghĩa đang ở trạng thái
-        “Chưa xác minh” cho tới khi chuyên gia rà soát, và quyền sử dụng sách đang chờ xin phép. Mô hình dịch là NLLB-200 tinh chỉnh,
+      <p>Từ điển được số hoá từ cuốn Từ điển Êđê – Việt (bản scan, thiếu trang sách 146–147). Các nghĩa do nhóm dự án
+        duyệt, chưa qua chuyên gia ngôn ngữ, và quyền sử dụng sách đang chờ xin phép. Mô hình dịch là NLLB-200 tinh chỉnh,
         giấy phép phi thương mại.</p>
       <p><Link to="/contribute">Đóng góp</Link> · <Link to="/community">Cộng đồng</Link></p>
     </div>

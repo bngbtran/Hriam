@@ -10,6 +10,7 @@ from .errors import AppError
 LIMITS = {  # tên: (số lần, trong bao nhiêu giây)
     "auth": (10, 60),
     "translate": (60, 60),
+    "tts": (60, 60),
     "contribution": (20, 3600),
     "forum": (20, 3600),
     "report": (30, 3600),

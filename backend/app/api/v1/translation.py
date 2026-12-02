@@ -13,7 +13,7 @@ from ...core.deps import client_key, current_user, optional_user, paginate, requ
 from ...core.errors import AppError, not_found, ok
 from ...core.text import guess_language
 from ...integrations.mt import mt
-from ...models import (LexicalEntry, OrthographyProfile, TranslationFeedback, TranslationRecord, User)
+from ...models import LexicalEntry, OrthographyProfile, TranslationFeedback, TranslationRecord, User
 from ...schemas.requests import FeedbackIn, TranslateIn
 from ...services import contributions, lexicon, translation
 
@@ -129,6 +129,7 @@ def examples(entry_id: uuid.UUID, db: Session = Depends(get_db)):
 @router.get("/lexicon/stats")
 def stats(db: Session = Depends(get_db)):
     from sqlalchemy import func
+
     from ...models import LexicalSense, SenseExample
     return ok({"entries": db.scalar(select(func.count()).select_from(LexicalEntry)
                                     .where(LexicalEntry.status == "published")),

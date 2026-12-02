@@ -11,8 +11,15 @@ from ..core.config import settings
 from ..core.db import utcnow
 from ..core.deps import audit, notify
 from ..core.errors import AppError
-from ..core.security import (create_access_token, hash_password, new_refresh_token, normalize_phone, phone_hmac,
-                             sha256, verify_password)
+from ..core.security import (
+    create_access_token,
+    hash_password,
+    new_refresh_token,
+    normalize_phone,
+    phone_hmac,
+    sha256,
+    verify_password,
+)
 from ..models import RefreshSession, Role, User, UserPhoneRestriction, UserRole, UserStrikeEvent
 
 BAN_THRESHOLD = 3  # khoá khi strike hiệu lực > 3 (strike thứ 4) — ADR-010

@@ -31,7 +31,7 @@ class TranslationResult:
     translated_text: str
     source_language: str
     target_language: str
-    translation_status: str  # verified_memory, expert_verified, machine_draft, needs_review
+    translation_status: str  # verified_memory, expert_verified, dictionary_approved, machine_draft, needs_review
     verified_matches: list = field(default_factory=list)
     lexicon_matches: list = field(default_factory=list)
     similar_examples: list = field(default_factory=list)
@@ -41,21 +41,29 @@ class TranslationResult:
     seconds: float = 0.0
 
 
+def _lexicon_status(senses: list[LexicalSense]) -> str:
+    """Chỉ ghi "chuyên gia xác minh" khi mọi nghĩa trả về đều do chuyên gia ngôn ngữ xác minh."""
+    expert = all(s.verification_level == "language_expert" for s in senses)
+    return "expert_verified" if expert else "dictionary_approved"
+
+
 def _whole_text_match(db: Session, text: str, source: str) -> tuple[str, str, dict] | None:
-    """Mục từ khớp nguyên văn và có nghĩa đã xác minh -> dùng luôn."""
+    """Mục từ khớp nguyên văn và có nghĩa đã duyệt -> dùng luôn. Nhiều mục cùng khớp thì trả đủ, không chọn bừa."""
     key = search_key(text)
     if source == "ede":
-        entry = db.scalar(select(LexicalEntry).where(LexicalEntry.normalized_form == key,
-                                                     LexicalEntry.status == "published"))
-        senses = [s for s in (entry.senses if entry else []) if s.status == "verified"]
-        if senses:
-            return "; ".join(s.definition_vi for s in senses), "expert_verified", {
-                "type": "lexicon", "entry_id": str(entry.id), "source": entry.source.name if entry.source else None}
+        entries = db.scalars(select(LexicalEntry).where(
+            LexicalEntry.normalized_form == key, LexicalEntry.status == "published").order_by(LexicalEntry.source_ref))
+        senses = [s for e in entries for s in e.senses if s.status == "verified"]
+        texts = [s.definition_vi for s in senses]
     else:
-        sense = db.scalar(select(LexicalSense).where(LexicalSense.definition_vi_key == key,
-                                                     LexicalSense.status == "verified"))
-        if sense and sense.entry.status == "published":
-            return sense.entry.canonical_form, "expert_verified", {"type": "lexicon", "entry_id": str(sense.entry_id)}
+        senses = list(db.scalars(select(LexicalSense).join(LexicalEntry).where(
+            LexicalSense.definition_vi_key == key, LexicalSense.status == "verified",
+            LexicalEntry.status == "published").order_by(LexicalEntry.normalized_form)))
+        texts = [s.entry.canonical_form for s in senses]
+    if senses:
+        first = senses[0].entry
+        return "; ".join(dict.fromkeys(texts)), _lexicon_status(senses), {
+            "type": "lexicon", "entry_id": str(first.id), "source": first.source.name if first.source else None}
     row = db.scalar(select(TranslationCorpus).where(
         TranslationCorpus.source_key == key, TranslationCorpus.source_lang == source,
         TranslationCorpus.quality_status.in_(REVIEWED)).order_by(TranslationCorpus.verified_at.desc()))
@@ -88,7 +96,7 @@ def translate(db: Session, text: str, source: str, target: str, use_verified_mem
                                          "message": "Có từ chưa có trong từ điển: " + ", ".join(unknown[:12])})
     if unverified:
         result.uncertainty_notes.append({"code": "UNVERIFIED_TERMS", "terms": unverified[:12],
-                                         "message": "Nghĩa lấy từ từ điển nguồn, chưa được chuyên gia xác minh."})
+                                         "message": "Có nghĩa chưa được duyệt."})
 
     hit = _whole_text_match(db, text, source) if use_verified_memory else None
     if hit:

@@ -12,7 +12,7 @@ backend/             API FastAPI + SQLAlchemy + Alembic (SQLite khi dev, Postgre
   app/api/v1/        auth, translation, forum, contributions, admin
   app/services/      pipeline dịch, từ điển, đóng góp, kiểm duyệt, strike, dataset release
   app/integrations/  adapter dịch máy (NLLB) và kiểm duyệt theo quy tắc
-  app/tests/         27 test
+  app/tests/         40 test
   migrations/        Alembic
 models/              Mô hình chính thức, không đưa lên git (tải lên Hugging Face)
   ede2vi/, vi2ede/   File mô hình; eval/ chứa kết quả đánh giá
@@ -26,7 +26,8 @@ scripts/             Dữ liệu, train, dịch, deploy
   deploy_hf.py                               Đưa mô hình và backend lên Hugging Face
   make_brand.py                              Sinh bộ nhận diện
 data/                raw/ (PDF, HTML đã cào, câu hội thoại), verified/, dictionary/, interim/, dataset/
-docs/                HUONG_DAN.md, DEPLOY.md, BRAND.md, DOI_CHIEU_TAI_LIEU.md, BAN_GIAO_Hriam.docx
+config/              videos.yaml: video được phép dùng
+docs/                decisions.md (quyết định kỹ thuật), HUONG_DAN.md, DEPLOY.md, BRAND.md, DOI_CHIEU_TAI_LIEU.md, BAN_GIAO_Hriam.docx
 runs/                Kết quả train tạm, không đưa lên git
 ```
 
@@ -41,7 +42,10 @@ python -m app.cli create-admin --username admin
 uvicorn app.main:app --port 8000        # API: http://127.0.0.1:8000/api/v1/docs
 python -m pytest app/tests              # chạy test
 
-cd ../frontend
+cd .. && python -m pytest scripts/tests   # test script dữ liệu giọng nói
+ruff check .                            # lint, cài bằng requirements-dev.txt
+
+cd frontend
 npm install
 npm run dev                             # http://127.0.0.1:5173 (tự chuyển /api tới cổng 8000)
 ```

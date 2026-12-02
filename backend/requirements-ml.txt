@@ -5,3 +5,4 @@ protobuf==7.35.1
 safetensors==0.8.0
 tokenizers==0.23.3
 huggingface_hub==2.4.0
+soundfile==0.14.0

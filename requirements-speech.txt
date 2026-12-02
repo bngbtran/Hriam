@@ -1,0 +1,9 @@
+# Pipeline dữ liệu giọng nói (scripts/speech_dataset.py). torch đã có từ requirements.txt;
+# torchvision cài cùng kho với torch: pip install torchvision --index-url https://download.pytorch.org/whl/cpu
+yt-dlp
+pyyaml
+imageio-ffmpeg
+opencv-python-headless
+easyocr
+soundfile
+pytest==8.4.2

@@ -1,0 +1,20 @@
+# Video được phép tải và xử lý. scripts/speech_dataset.py bỏ qua mọi mục không có "permission: true".
+#
+#   permission     chủ kênh cho phép dùng video
+#   evidence       file bằng chứng trong docs/permissions/ (tin nhắn, email)
+#   voice_consent  người nói cho phép dùng GIỌNG để train TTS; khác với cho phép dùng video
+#   license        điều khoản sử dụng, ghi vào từng clip
+#   exclude        ID video trong playlist không dùng
+
+videos:
+  - url: https://www.youtube.com/playlist?list=PL5-k8ppo_tCglCn5mKN-RdqekkoIGouCx
+    title: Học Tiếng Ê-Đê (kênh Ama Sakin)
+    permission: true # nhóm xác nhận đã xin phép, 02/12/2026
+    evidence: null # TODO: lưu bằng chứng vào docs/permissions/
+    voice_consent: false # TODO: hỏi người nói trước khi train TTS
+    license: Chủ kênh cho phép, dùng trong môn học
+    exclude:
+      - hc4hdj6E054 # quảng cáo ly sứ câu gốc Lời Chúa
+      - Am1jz1UphlU # quảng cáo đồng hồ câu gốc
+      - g1M--Ld2BVw # quảng cáo bảng câu gốc sơn mài
+      - MfE-Gs5py6A # futsal

@@ -2,7 +2,7 @@
 
     python -m app.cli migrate                     # tạo/cập nhật bảng bằng Alembic
     python -m app.cli seed                        # vai trò, quyền, nguồn, giấy phép, chuẩn chữ viết nháp
-    python -m app.cli import-dictionary           # nhập từ điển nguồn vào Master Lexicon (nghĩa ở trạng thái draft)
+    python -m app.cli import-dictionary           # nhập từ điển nguồn vào Master Lexicon (nghĩa ở trạng thái đã duyệt)
     python -m app.cli create-admin --username admin --display-name "Quản trị"   # hỏi mật khẩu
     python -m app.cli grant --username lan --role language_expert
     python -m app.cli setup                       # migrate + seed + import-dictionary

@@ -5,15 +5,16 @@ import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
-from sqlalchemy import text
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
 
-from .api.v1 import admin, auth, contributions, forum, translation
+from .api.v1 import admin, auth, contributions, forum, speech, translation
 from .core import errors
 from .core.config import settings
 from .core.db import engine
 from .core.errors import AppError, ok
 from .integrations import mt as mt_module
+from .integrations import tts as tts_module
 from .integrations.mt import mt
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -24,7 +25,9 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 async def lifespan(_: FastAPI):
     import asyncio
     # Tải/nạp mô hình ở luồng phụ để không chặn khởi động; trong lúc đó API vẫn trả bản ghép nghĩa.
-    asyncio.get_running_loop().run_in_executor(None, mt_module.init, settings.mt_preload)
+    loop = asyncio.get_running_loop()
+    loop.run_in_executor(None, mt_module.init, settings.mt_preload)
+    loop.run_in_executor(None, tts_module.init)
     yield
 
 
@@ -36,7 +39,7 @@ app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_cr
                    allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"],
                    allow_headers=["Authorization", "Content-Type", "Idempotency-Key"])
 
-for module in (auth, translation, forum, contributions, admin):
+for module in (auth, translation, speech, forum, contributions, admin):
     app.include_router(module.router, prefix="/api/v1")
 
 

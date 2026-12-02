@@ -51,7 +51,7 @@ export function HomePage() {
           <dl className="facts">
             <div><dt>{fmt(stats.data?.entries)}</dt><dd>mục từ</dd></div>
             <div><dt>{fmt(stats.data?.examples)}</dt><dd>câu ví dụ</dd></div>
-            <div><dt>{fmt(stats.data?.verified_senses)}</dt><dd>nghĩa đã xác minh</dd></div>
+            <div><dt>{fmt(stats.data?.verified_senses)}</dt><dd>nghĩa đã duyệt</dd></div>
           </dl>
         </section>
         <p className="center muted small mt"><Link to="/rules">Quy tắc cộng đồng</Link> · <Link to="/privacy">Quyền riêng tư</Link> · <Link to="/contribute">Đóng góp từ mới</Link></p>

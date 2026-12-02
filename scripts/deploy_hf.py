@@ -5,7 +5,7 @@
     python scripts/deploy_hf.py models --repo ten-ban/hriam-models   # tải models/ lên repo mô hình RIÊNG TƯ
     python scripts/deploy_hf.py space  --repo ten-ban/hriam-api      # tải backend lên Space (Docker, CPU Basic)
 
-Space chỉ chứa mã backend và scripts/translate.py. Không có dữ liệu từ điển, Kinh Thánh hay mô hình:
+Space chỉ chứa mã backend, scripts/translate.py và scripts/ede_tts.py. Không có dữ liệu từ điển, Kinh Thánh hay mô hình:
 mô hình được Space tải từ repo riêng tư khi khởi động (cần secret HF_TOKEN), từ điển nhập thẳng vào database
 từ máy của bạn (xem docs/DEPLOY.md).
 """
@@ -53,7 +53,8 @@ def upload_space(repo: str) -> None:
         shutil.copy(ROOT / "deploy" / "huggingface" / "README.md", stage / "README.md")
         shutil.copytree(ROOT / "backend", stage / "backend", ignore=BACKEND_IGNORE)
         (stage / "scripts").mkdir()
-        shutil.copy(ROOT / "scripts" / "translate.py", stage / "scripts" / "translate.py")
+        for name in ("translate.py", "ede_tts.py"):
+            shutil.copy(ROOT / "scripts" / name, stage / "scripts" / name)
         print(f"Đang tải backend lên Space {repo}...")
         hf.upload_folder(repo_id=repo, repo_type="space", folder_path=stage, delete_patterns="*",
                          commit_message="Cập nhật backend Hriăm")

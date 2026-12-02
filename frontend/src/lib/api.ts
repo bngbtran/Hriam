@@ -61,6 +61,13 @@ export const api = {
   del: <T>(path: string) => request<T>(path, { method: "DELETE" }).then((r) => r.data),
 };
 
+/** Đường dẫn đầy đủ tới một endpoint, dùng cho thẻ <audio>/new Audio() (không qua fetch). */
+export function apiUrl(path: string, query: Record<string, string> = {}): string {
+  const url = new URL(`${BASE}/api/v1${path}`, window.location.origin);
+  Object.entries(query).forEach(([k, v]) => url.searchParams.set(k, v));
+  return url.toString();
+}
+
 export function errorText(e: unknown): string {
   if (e instanceof ApiError) return e.details.length ? `${e.message} ${e.details.map((d) => d.message).join("; ")}` : e.message;
   return "Đã có lỗi xảy ra.";

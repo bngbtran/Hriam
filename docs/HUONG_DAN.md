@@ -101,6 +101,10 @@ Hai bản đánh số câu khác nhau ở một số chương, ví dụ Gióp 38
 - **Chính tả:** từ điển giữ đúng mặt chữ trong sách. Sách viết `ŏ` giống Kinh Thánh, nhưng có `ê̆`, `ô̆` mà Kinh Thánh không dùng. Bộ dữ liệu cuối quy các từ này về chính tả Kinh Thánh, ví dụ `đuê̆` thành `đuĕ`, danh sách ở `data/dataset/spelling_map.json`.
 - **Còn thiếu:** bản scan thiếu trang 146–147 của sách, đoạn từ `Tli tlia` đến `Trač`. Nếu có sách giấy, hãy chép thành file mới trong cùng thư mục.
 
+### Giọng nói từ video YouTube
+
+`scripts/speech_dataset.py` tải video, đọc chữ trên hình (OCR), cắt audio tiếng Ê Đê thành clip, rồi xuất bảng cho người bản ngữ chép lời. Cách chạy, tham số cho từng dạng video và định dạng kết quả: [data/raw/speech/README.md](../data/raw/speech/README.md). Test: `python -m pytest scripts/tests`.
+
 ## 3. Các file dữ liệu
 
 | Đường dẫn | Nội dung |

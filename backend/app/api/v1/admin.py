@@ -12,13 +12,33 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from ...core.db import get_db
-from ...core.deps import (audit, idempotency_key, idempotent_replay, paginate, permissions_of,
-                          remember_idempotent, require)
+from ...core.deps import (
+    audit,
+    idempotency_key,
+    idempotent_replay,
+    paginate,
+    permissions_of,
+    remember_idempotent,
+    require,
+)
 from ...core.errors import AppError, not_found, ok
 from ...core.permissions import ROLES
-from ...models import (AdminAuditLog, ContributionSubmission, DatasetRelease, ForumComment, ForumPost, License,
-                       ModerationCase, OrthographyProfile, Role, Source, User, UserAppeal, UserPhoneRestriction,
-                       UserRole)
+from ...models import (
+    AdminAuditLog,
+    ContributionSubmission,
+    DatasetRelease,
+    ForumComment,
+    ForumPost,
+    License,
+    ModerationCase,
+    OrthographyProfile,
+    Role,
+    Source,
+    User,
+    UserAppeal,
+    UserPhoneRestriction,
+    UserRole,
+)
 from ...schemas.requests import AppealDecisionIn, DecisionIn, ReasonIn, ReleaseIn, ReviewIn, RolesIn
 from ...services import accounts, contributions, datasets, moderation
 from .contributions import appeal_view

@@ -54,6 +54,11 @@ class Settings:
     mt_enabled: bool = _env("MT_ENABLED", "true").lower() == "true"
     mt_beams: int = int(_env("MT_BEAMS", "4"))
     max_translate_chars: int = int(_env("MAX_TRANSLATE_CHARS", "1000"))
+    # Đọc chữ Ê Đê (scripts/ede_tts.py): cách đọc luôn có; âm thanh cần mô hình TTS (tải từ Hugging Face lần đầu)
+    tts_enabled: bool = _env("TTS_ENABLED", "true").lower() == "true"
+    tts_rate: float = float(_env("TTS_RATE", "0.85"))
+    tts_preload: bool = _env("TTS_PRELOAD", "false").lower() == "true"  # nạp sẵn khi khởi động (lần đầu mất ~45 s)
+    max_tts_chars: int = int(_env("MAX_TTS_CHARS", "300"))
     moderation_policy_version: str = _env("MODERATION_POLICY_VERSION", "2026.11-rules-v1")
 
 

@@ -66,7 +66,7 @@ So sánh ứng dụng hiện tại (`backend/`, `frontend/`) với bộ tài li�
 | Unicode NFC, khoá tìm kiếm riêng, giữ dấu phụ | Đúng | Có test |
 | Bàn phím ký tự theo profile, chèn tại con trỏ | Đúng | |
 | Pipeline dịch 8 bước | Đúng | Tra mục từ đã xác minh → translation memory đã duyệt → mô hình → liệt kê thuật ngữ, cảnh báo từ lạ |
-| Nhập nguồn có kiểm tra giấy phép | **Khác** | Từ điển scan được nhập vào Master Lexicon dù giấy phép đang "pending", nghĩa để "Chưa xác minh". Tài liệu yêu cầu không đưa vào production trước khi xin phép |
+| Nhập nguồn có kiểm tra giấy phép | **Khác** | Từ điển scan được nhập vào Master Lexicon dù giấy phép đang "pending", nghĩa để "Đã duyệt" theo quyết định của nhóm (docs/decisions.md, D5). Tài liệu yêu cầu không đưa vào production trước khi xin phép |
 | Mô hình dịch train trên nguồn đã duyệt quyền | **Khác** | Mô hình hiện tại train trên từ điển scan và Kinh Thánh RRB/BPT, chưa có giấy phép. Chỉ dùng nghiên cứu |
 | NIRVLab/rhade-vietnamese-mt | Chưa làm | Đã ghi vào nguồn/giấy phép (CC BY-NC), chưa nhập |
 | ASR, TTS | Chưa làm | |
@@ -87,7 +87,7 @@ So sánh ứng dụng hiện tại (`backend/`, `frontend/`) với bộ tài li�
 
 ## docs/09 — Kiểm thử
 
-27 test tự động (`backend/app/tests`): Unicode, quyền, approve một lần, reject purge + audit tối thiểu, bài chưa duyệt không công khai,
+40 test tự động (`backend/app/tests`): Unicode, quyền, approve một lần, reject purge + audit tối thiểu, bài chưa duyệt không công khai,
 strike thứ 4 khoá + chặn số điện thoại, appeal giảm strike đúng một lần, admin mở khoá có audit, refresh xoay vòng, translation memory ưu tiên,
 lịch sử chỉ lưu khi bật, dataset release có checksum. Chưa có: test frontend, test bảo mật OWASP, đánh giá bởi người bản ngữ.
 

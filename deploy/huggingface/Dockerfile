@@ -1,5 +1,5 @@
 # Backend Hriăm trên Hugging Face Space (CPU Basic, miễn phí). Hugging Face tự build file này, không cần Docker trên máy.
-# Nội dung Space do scripts/deploy_hf.py tải lên: Dockerfile, README.md, backend/, scripts/translate.py.
+# Nội dung Space do scripts/deploy_hf.py tải lên: Dockerfile, README.md, backend/, scripts/translate.py, scripts/ede_tts.py.
 FROM python:3.12-slim
 
 ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 HF_HOME=/tmp/hf-cache
@@ -13,7 +13,7 @@ RUN pip install torch==2.13.0 --index-url https://download.pytorch.org/whl/cpu \
  && pip install -r backend/requirements.txt -r backend/requirements-ml.txt
 
 COPY --chown=user backend backend
-COPY --chown=user scripts/translate.py scripts/translate.py
+COPY --chown=user scripts/translate.py scripts/ede_tts.py scripts/
 RUN mkdir -p /app/models /app/backend/storage && chown -R user /app
 
 USER user
@@ -27,7 +27,8 @@ ENV HRIAM_ENV=production \
     TRUST_PROXY=true \
     COOKIE_SECURE=true \
     MT_PRELOAD=true \
-    MT_BEAMS=2
+    MT_BEAMS=2 \
+    TTS_PRELOAD=true
 
 EXPOSE 7860
 # Tạo/cập nhật bảng và vai trò (chạy lại nhiều lần vẫn an toàn), rồi mở API. Mô hình tải ở nền khi khởi động.

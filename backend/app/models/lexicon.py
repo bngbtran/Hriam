@@ -7,8 +7,7 @@ from __future__ import annotations
 import uuid
 from datetime import date, datetime
 
-from sqlalchemy import (JSON, Boolean, Date, DateTime, Enum, ForeignKey, Integer, String, Text, UniqueConstraint,
-                        Uuid)
+from sqlalchemy import JSON, Boolean, Date, DateTime, Enum, ForeignKey, Integer, String, Text, UniqueConstraint, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ..core.db import Base, IdMixin, TimestampMixin, utcnow
@@ -116,7 +115,8 @@ class LexicalSense(IdMixin, TimestampMixin, Base):
     usage_register: Mapped[str | None] = mapped_column(String(80))
     literal_or_figurative: Mapped[str | None] = mapped_column(String(20))
     dialect_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("dialects.id"))
-    # draft: có trong nguồn nhưng chưa được chuyên gia xác minh; verified: Language Expert đã xác minh
+    # draft: chưa duyệt; verified: đã duyệt. Ai duyệt thì xem verification_level:
+    # language_expert (chuyên gia), team_approved (nhóm dự án duyệt từ điển nguồn), admin_approved, source_unreviewed
     status: Mapped[str] = mapped_column(Enum("draft", "verified", "deprecated", name="sense_status",
                                              native_enum=False), default="draft", index=True)
     verification_level: Mapped[str] = mapped_column(String(40), default="source_unreviewed")

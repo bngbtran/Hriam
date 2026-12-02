@@ -97,8 +97,8 @@ def decode_cursor(cursor: str | None) -> int:
         return 0
     try:
         return max(0, int(base64.urlsafe_b64decode(cursor.encode()).decode()))
-    except (ValueError, UnicodeDecodeError):
-        raise AppError(400, "BAD_CURSOR", "Cursor không hợp lệ.")
+    except (ValueError, UnicodeDecodeError) as exc:
+        raise AppError(400, "BAD_CURSOR", "Cursor không hợp lệ.") from exc
 
 
 def paginate(db: Session, stmt, cursor: str | None, limit: int) -> tuple[list, str | None]:
