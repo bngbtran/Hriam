@@ -109,7 +109,8 @@ def verify_room_ticket(token: str, room_id: str) -> dict | None:
 
 def execute_turn(
     db: Session, room: ConversationRoom, speaker: str, text: str,
-    sequence_no: int = 1, participant_id: uuid.UUID | None = None, audio_ref: str | None = None
+    sequence_no: int = 1, participant_id: uuid.UUID | None = None, audio_ref: str | None = None,
+    turn_id: str | None = None,
 ) -> dict:
     """Xử lý một lượt nói: Dịch sang ngôn ngữ đối ứng và lưu nếu bật lưu transcript."""
     text_clean = nfc(text).strip()
@@ -122,7 +123,7 @@ def execute_turn(
     end_time = utcnow()
 
     turn_data = {
-        "turn_id": str(uuid.uuid4()),
+        "turn_id": turn_id or str(uuid.uuid4()),
         "sequence_no": sequence_no,
         "speaker": speaker,
         "target_language": target_lang,

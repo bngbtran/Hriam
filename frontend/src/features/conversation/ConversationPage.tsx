@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { EdeKeyboard } from "../../components/EdeKeyboard";
 import { EdeMic } from "../../components/EdeMic";
+import { HoldButton } from "../../components/HoldButton";
 import { Pronounce } from "../../components/Pronounce";
 import { Badge, Empty, ErrorBox, PageHead, Spinner } from "../../components/ui";
 import { ApiError, api, errorText } from "../../lib/api";
@@ -187,18 +188,17 @@ export function ConversationPage() {
                 <button className="btn primary" onClick={() => endTurn()} disabled={!text.trim()}>
                   Hoàn tất lượt nói
                 </button>
-                {speaker === "ede" ? <EdeMic onPick={(said) => endTurn(said)} /> : <button
-                  type="button"
-                  className={`btn mic${sharedSpeech.listening ? " live" : ""}`}
+                {speaker === "ede" ? <EdeMic onPick={(said) => endTurn(said)} /> : <HoldButton
+                  live={sharedSpeech.listening}
+                  busy={sharedSpeech.processing}
                   disabled={!sharedSpeech.supported}
                   title={SPEECH_NOTICE}
-                  onPointerDown={(e) => { e.preventDefault(); sharedSpeech.start(speaker); }}
-                  onPointerUp={() => sharedSpeech.stop()}
-                  onPointerLeave={() => sharedSpeech.listening && sharedSpeech.stop()}
-                >
-                  <span className="mic-dot" aria-hidden />
-                  {sharedSpeech.listening ? "Đang nghe… thả ra" : "Nhấn giữ để nói"}
-                </button>}
+                  idleText="Nhấn giữ để nói"
+                  liveText="Đang nghe… thả ra để gửi"
+                  busyText="Đang gửi…"
+                  onStart={() => sharedSpeech.start(speaker)}
+                  onStop={sharedSpeech.stop}
+                />}
                 <span className="spacer" />
                 {turns.length > 0 && (
                   <button className="btn ghost" onClick={() => setTurns([])}>
@@ -441,7 +441,11 @@ export function RoomPage() {
   // Gửi một lượt nói qua WebSocket
   const sendText = useCallback((value: string) => {
     const textToSend = value.trim();
-    if (!textToSend || !wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) return;
+    if (!textToSend) return;
+    if (wsRef.current?.readyState !== WebSocket.OPEN) { // mất kết nối: giữ câu trong ô nhập để gửi lại
+      setInputText(textToSend);
+      return;
+    }
     wsRef.current.send(JSON.stringify({ type: "turn.text", payload: { text: textToSend, language: myLang } }));
     setInputText("");
   }, [myLang]);
@@ -455,12 +459,14 @@ export function RoomPage() {
       wsRef.current.send(JSON.stringify({ type: "turn.start", payload: { language: myLang } }));
     }
   };
+  const announceEnd = () => {
+    if (wsRef.current?.readyState === WebSocket.OPEN) wsRef.current.send(JSON.stringify({ type: "turn.end", payload: {} }));
+  };
   const startRecording = () => {
     if (!canSpeak) return;
     speech.start(myLang);
     announceTurn();
   };
-  const stopRecording = () => speech.stop();
 
   // Đọc to tiếng Việt bằng trình duyệt; tiếng Ê Đê do máy chủ đọc (Pronounce)
   const speakVietnamese = (text: string) => {
@@ -714,18 +720,17 @@ export function RoomPage() {
 
         <div className="row mt" style={{ justifyContent: "space-between", alignItems: "center" }}>
           {/* Nút Push-to-talk */}
-          {myLang === "ede" ? <EdeMic onPick={sendText} onStart={announceTurn} disabled={!wsConnected} /> : <button
-            type="button"
-            className={`btn mic${speech.listening ? " live" : ""}`}
+          {myLang === "ede" ? <EdeMic onPick={sendText} onStart={announceTurn} onStop={announceEnd} disabled={!wsConnected} /> : <HoldButton
+            live={speech.listening}
+            busy={speech.processing}
             disabled={!canSpeak}
             title={!speech.supported ? "Trình duyệt này không hỗ trợ nhận dạng giọng nói (dùng Chrome hoặc Edge)" : SPEECH_NOTICE}
-            onPointerDown={(e) => { e.preventDefault(); startRecording(); }}
-            onPointerUp={stopRecording}
-            onPointerLeave={() => speech.listening && stopRecording()}
-          >
-            <span className="mic-dot" aria-hidden />
-            {speech.listening ? "Đang nghe… thả ra để gửi" : "Nhấn giữ để nói"}
-          </button>}
+            idleText="Nhấn giữ để nói"
+            liveText="Đang nghe… thả ra để gửi"
+            busyText="Đang gửi…"
+            onStart={startRecording}
+            onStop={() => { speech.stop(); announceEnd(); }}
+          />}
 
           <button
             type="button"

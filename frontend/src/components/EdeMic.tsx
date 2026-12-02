@@ -4,23 +4,21 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../lib/api";
 import { useRecorder } from "../lib/record";
+import { HoldButton } from "./HoldButton";
 import { ErrorBox } from "./ui";
 
 interface Heard { heard: string; candidates: { text: string; vi: string; reviewed: boolean; confidence: number }[] }
 
-export function EdeMic({ onPick, onStart, disabled }: { onPick: (text: string) => void; onStart?: () => void; disabled?: boolean }) {
+export function EdeMic({ onPick, onStart, onStop, disabled }: { onPick: (text: string) => void; onStart?: () => void; onStop?: () => void; disabled?: boolean }) {
   const [heard, setHeard] = useState<Heard | null>(null);
   const recognize = useMutation({ mutationFn: (wav: Blob) => api.upload<Heard>("/speech/recognize", wav), onSuccess: setHeard });
   const mic = useRecorder((wav) => recognize.mutate(wav));
   return (
     <div className="ede-mic">
-      <button type="button" className={`btn mic${mic.recording ? " live" : ""}`} disabled={disabled || !mic.supported || recognize.isPending}
+      <HoldButton live={mic.recording} busy={recognize.isPending} disabled={disabled || !mic.supported}
         title={mic.supported ? "Âm thanh gửi tới máy chủ Hriăm để nhận dạng, không lưu lại" : "Trình duyệt này không thu âm được"}
-        onPointerDown={(e) => { e.preventDefault(); setHeard(null); recognize.reset(); onStart?.(); void mic.start(); }}
-        onPointerUp={mic.stop} onPointerLeave={() => mic.recording && mic.stop()}>
-        <span className="mic-dot" aria-hidden />
-        {recognize.isPending ? "Đang nhận dạng…" : mic.recording ? "Đang nghe… thả ra khi nói xong" : "Nhấn giữ để nói tiếng Ê Đê"}
-      </button>
+        idleText="Nhấn giữ để nói tiếng Ê Đê" liveText="Đang nghe… thả ra khi nói xong" busyText="Đang nhận dạng…"
+        onStart={() => { setHeard(null); recognize.reset(); onStart?.(); void mic.start(); }} onStop={() => { mic.stop(); onStop?.(); }} />
       {mic.error && <p className="field-error">{mic.error}</p>}
       <ErrorBox error={recognize.error} />
       {heard && (

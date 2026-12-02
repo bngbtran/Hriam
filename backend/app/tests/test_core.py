@@ -599,8 +599,11 @@ def test_room_flow_by_code_join_and_websocket(client):
         assert ws.receive_json()["type"] == "room.joined"
         assert ws.receive_json()["type"] == "participant.joined"
         ws.send_json({"type": "turn.text", "payload": {"text": "Adŭ", "language": "ede"}})
-        types = [ws.receive_json()["type"] for _ in range(3)]
-        assert types == ["transcript.final", "translation.final", "turn.completed"]
+        events = [ws.receive_json() for _ in range(3)]
+        assert [e["type"] for e in events] == ["transcript.final", "translation.final", "turn.completed"]
+        assert len({e["turn_id"] for e in events}) == 1
+        ws.send_json({"type": "turn.end", "payload": {}})  # thả nút mà không nói gì
+        assert ws.receive_json()["type"] == "turn.completed"
 
 
 def test_room_websocket_rejects_bad_ticket(client):

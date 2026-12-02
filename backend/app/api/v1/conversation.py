@@ -143,19 +143,24 @@ async def websocket_room_endpoint(websocket: WebSocket, room_id: str, token: str
                 # Khi kết thúc lượt nói hoặc gửi văn bản lượt nói
                 text = payload.get("text", "")
                 speaker = payload.get("language", participant_lang)
+                if not text and event_type == "turn.end":  # thả nút: các máy khác ngừng hiện "đang nói"
+                    await room_manager.broadcast(room_id, {"type": "turn.completed", "room_id": room_id,
+                                                           "turn_id": event.get("turn_id")})
                 if text:
-                    # Dịch máy chạy CPU nặng: đưa sang luồng phụ để không chặn các kết nối khác
-                    turn_result = await run_in_threadpool(conversation.execute_turn, db, room, speaker, text)
+                    # Hiện câu vừa nói ngay, bản dịch gửi sau (dịch máy trên CPU mất vài giây)
+                    turn_id = str(uuid.uuid4())
                     await room_manager.broadcast(room_id, {
                         "type": "transcript.final",
                         "room_id": room_id,
-                        "turn_id": turn_result["turn_id"],
+                        "turn_id": turn_id,
                         "payload": {"text": text, "language": speaker, "alias": alias}
                     })
+                    # Dịch máy chạy CPU nặng: đưa sang luồng phụ để không chặn các kết nối khác
+                    turn_result = await run_in_threadpool(conversation.execute_turn, db, room, speaker, text, turn_id=turn_id)
                     await room_manager.broadcast(room_id, {
                         "type": "translation.final",
                         "room_id": room_id,
-                        "turn_id": turn_result["turn_id"],
+                        "turn_id": turn_id,
                         "payload": {
                             "text": turn_result["translated_text"],
                             "target_language": turn_result["target_language"],
@@ -167,7 +172,7 @@ async def websocket_room_endpoint(websocket: WebSocket, room_id: str, token: str
                     await room_manager.broadcast(room_id, {
                         "type": "turn.completed",
                         "room_id": room_id,
-                        "turn_id": turn_result["turn_id"]
+                        "turn_id": turn_id
                     })
 
             elif event_type == "room.leave":

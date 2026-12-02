@@ -27,18 +27,28 @@ const ERRORS: Record<string, string> = {
   network: "Không kết nối được dịch vụ nhận dạng giọng nói.",
 };
 
-/** Nhấn giữ để nói: start() khi nhấn, stop() khi thả; onFinal nhận câu cuối cùng. */
+const FINISH_MS = 1500; // sau khi thả nút, chờ trình duyệt chốt câu tối đa chừng này rồi dùng chữ đã nghe được
+
+/** Nhấn giữ để nói: start() khi nhấn, stop() khi thả. Thả là ngừng nghe ngay; onFinal nhận câu cuối cùng đúng một lần. */
 export function useSpeechToText(onFinal: (text: string) => void) {
   const Ctor = typeof window !== "undefined" ? factory() : null;
   const rec = useRef<Recognition | null>(null);
-  const finalText = useRef("");
+  const finish = useRef<(() => void) | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>();
   const [listening, setListening] = useState(false);
+  const [processing, setProcessing] = useState(false);
   const [interim, setInterim] = useState("");
   const [error, setError] = useState<string | null>(null);
   const onFinalRef = useRef(onFinal);
   onFinalRef.current = onFinal;
 
-  useEffect(() => () => rec.current?.abort(), []);
+  useEffect(() => () => {
+    clearTimeout(timer.current);
+    finish.current = null;
+    const r = rec.current;
+    rec.current = null;
+    if (r) { r.onend = r.onresult = r.onerror = null; r.abort(); }
+  }, []);
 
   const start = useCallback((lang: string) => {
     const code = SPEECH_LANGS[lang];
@@ -47,36 +57,54 @@ export function useSpeechToText(onFinal: (text: string) => void) {
     r.lang = code;
     r.continuous = true;
     r.interimResults = true;
-    finalText.current = "";
+    let heard = "";
+    let failed = false;
     setInterim("");
     setError(null);
     r.onresult = (e) => {
-      let live = "";
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        const res = e.results[i];
-        if (res.isFinal) finalText.current += res[0].transcript;
-        else live += res[0].transcript;
-      }
-      setInterim((finalText.current + live).trim());
+      // giữ cả phần chưa chốt: trình duyệt có thể không kịp chốt sau khi thả nút
+      heard = Array.from({ length: e.results.length }, (_, i) => e.results[i][0].transcript).join("").trim();
+      setInterim(heard);
     };
-    r.onerror = (e) => { if (e.error !== "aborted") setError(ERRORS[e.error] ?? "Lỗi nhận dạng giọng nói."); };
-    r.onend = () => {
+    r.onerror = (e) => {
+      if (e.error === "aborted") return;
+      failed = true;
+      setError(ERRORS[e.error] ?? "Lỗi nhận dạng giọng nói.");
+    };
+    const done = () => {
+      if (rec.current !== r) return;
+      clearTimeout(timer.current);
       rec.current = null;
+      finish.current = null;
+      r.onend = r.onresult = r.onerror = null;
+      try { r.abort(); } catch { /* đã dừng */ }
       setListening(false);
-      const text = finalText.current.trim();
+      setProcessing(false);
       setInterim("");
-      if (text) onFinalRef.current(text);
+      if (heard) onFinalRef.current(heard);
+      else if (!failed) setError(ERRORS["no-speech"]);
     };
+    r.onend = done;
+    finish.current = done;
     rec.current = r;
     try {
       r.start();
       setListening(true);
     } catch {
       rec.current = null;
+      finish.current = null;
+      setError("Lỗi nhận dạng giọng nói.");
     }
   }, [Ctor]);
 
-  const stop = useCallback(() => rec.current?.stop(), []);
+  const stop = useCallback(() => {
+    if (!rec.current || !finish.current) return;
+    setListening(false);
+    setProcessing(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(finish.current, FINISH_MS);
+    try { rec.current.stop(); } catch { finish.current(); }
+  }, []);
 
-  return { supported: !!Ctor, listening, interim, error, start, stop };
+  return { supported: !!Ctor, listening, processing, interim, error, start, stop };
 }

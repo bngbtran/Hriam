@@ -33,7 +33,9 @@ async function toWav(blob: Blob): Promise<Blob> {
 export function useRecorder(onWav: (wav: Blob) => void) {
   const supported = typeof window !== "undefined" && "MediaRecorder" in window && !!navigator.mediaDevices?.getUserMedia;
   const recorder = useRef<MediaRecorder | null>(null);
-  const wanted = useRef(false); // người dùng có thể thả nút trước khi trình duyệt mở xong micro
+  const turn = useRef(0); // mỗi lần nhấn một số; thả nút (hoặc nhấn lại) trước khi micro mở xong thì lần cũ bị bỏ
+  const wanted = useRef(false);
+  const mounted = useRef(true);
   const callback = useRef(onWav);
   callback.current = onWav;
   const [recording, setRecording] = useState(false);
@@ -42,22 +44,24 @@ export function useRecorder(onWav: (wav: Blob) => void) {
   const stop = useCallback(() => {
     wanted.current = false;
     if (recorder.current?.state === "recording") recorder.current.stop();
+    setRecording(false); // đổi giao diện ngay lúc thả, không chờ trình duyệt
   }, []);
 
   const start = useCallback(async () => {
     if (!supported || wanted.current) return;
     wanted.current = true;
+    const mine = ++turn.current;
     setError(null);
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
     } catch {
-      wanted.current = false;
+      if (mine === turn.current) wanted.current = false;
       setError("Không mở được micro. Hãy cho phép trang này dùng micro.");
       return;
     }
     const release = () => stream.getTracks().forEach((t) => t.stop());
-    if (!wanted.current) { release(); return; }
+    if (!wanted.current || mine !== turn.current) { release(); return; }
     const r = new MediaRecorder(stream);
     const parts: Blob[] = [];
     const timer = setTimeout(stop, MAX_MS);
@@ -65,8 +69,11 @@ export function useRecorder(onWav: (wav: Blob) => void) {
     r.onstop = async () => {
       clearTimeout(timer);
       release();
-      recorder.current = null;
-      setRecording(false);
+      if (recorder.current === r) {
+        recorder.current = null;
+        setRecording(false);
+      }
+      if (!mounted.current) return;
       try { callback.current(await toWav(new Blob(parts, { type: r.mimeType }))); }
       catch { setError("Không đọc được đoạn thu âm, hãy nói lại."); }
     };
@@ -75,6 +82,9 @@ export function useRecorder(onWav: (wav: Blob) => void) {
     setRecording(true);
   }, [supported, stop]);
 
-  useEffect(() => stop, [stop]);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; stop(); };
+  }, [stop]);
   return { supported, recording, error, start, stop };
 }
