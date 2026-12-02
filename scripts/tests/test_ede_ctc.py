@@ -56,6 +56,26 @@ def test_silence_gives_nothing(logp):
 
 def test_threshold_is_loosest_that_keeps_false_hits_low():
     import speech_spot
-    real, decoy = [-0.1, -0.2, -0.3, -0.5, -1.0, -1.5], [-0.9, -1.4]
+    real, decoy = [-0.1, -0.2, -0.3, -0.5, -1.0, -1.5], [-0.9, -1.4] * speech_spot.DECOYS
     assert speech_spot.choose_threshold(real, decoy, 0.05) == (-0.5, 0.0)
     assert speech_spot.choose_threshold(real, decoy, 0.25) == (-1.0, 0.2)
+
+
+def test_rank_does_not_prefer_a_truncated_phrase():
+    """Ký tự không chắc (blank gần bằng chữ) không được làm câu ngắn thắng câu đầy đủ."""
+    logp = speak("hjanhlim")
+    logp[12:, c.BLANK] = np.maximum(logp[12:, c.BLANK], -0.9)
+    assert c.rank(logp, ["Hjan", "Hjan hlĭm"])[0][0] == 1
+
+
+def test_phrases_that_are_not_read_as_written_are_skipped():
+    import speech_spot
+    slide = {"pairs": [{"ede": e} for e in ("Kâo 18 thŭn", "Y Moan/Bình", "Hjan hlĭm", "Êa")]}
+    assert [p["ede"] for p in speech_spot.slide_phrases(slide).values()] == ["Hjan hlĭm"]
+
+
+def test_vietnamese_is_taken_from_the_engine_that_reads_it_well():
+    import speech_spot
+    slide = "Ya bruă knuă ih mă? Bạn làm công việc gì? Kâo adôk nao sang hră"
+    assert speech_spot.better_vietnamese("Bn làm công vic gì?", slide) == "Bạn làm công việc gì?"
+    assert speech_spot.better_vietnamese("Mưa đá", slide) == "Mưa đá"

@@ -1,0 +1,31 @@
+{
+ "clips": 165,
+ "minutes": 3.7,
+ "unique_phrases": 55,
+ "videos": 5,
+ "max_fdr": 0.05,
+ "thresholds": [
+  {
+   "chars": "5-8",
+   "threshold": -0.892,
+   "estimated_fdr": 0.048,
+   "kept": 55,
+   "found": 692
+  },
+  {
+   "chars": "9-14",
+   "threshold": -2.0,
+   "estimated_fdr": 0.015,
+   "kept": 87,
+   "found": 298
+  },
+  {
+   "chars": "15-999",
+   "threshold": -2.0,
+   "estimated_fdr": 0.0,
+   "kept": 36,
+   "found": 88
+  }
+ ],
+ "decoys_found": 1890
+}

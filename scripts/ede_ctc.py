@@ -16,6 +16,7 @@ REPO = "MahmoudAshraf/mms-300m-1130-forced-aligner"  # CC-BY-NC-4.0
 SR = 16000
 FRAME = 0.02  # giây mỗi khung
 BLANK = 0
+LENGTH_BONUS = 2.0  # chọn bằng scripts/asr_eval.py
 VOCAB = {"<blank>": 0, "<pad>": 1, "</s>": 2, "<unk>": 3} | {c: i for i, c in enumerate("aienoutsrmkldghybpwcvjzf'qx", 4)}
 
 
@@ -118,8 +119,13 @@ def greedy(logp: np.ndarray) -> str:
     return "".join(symbols.get(int(i), "") for i, prev in zip(ids, np.r_[-1, ids[:-1]]) if i != prev)
 
 
-def rank(logp: np.ndarray, phrases: list[str], top: int = 5, shortlist: int = 300) -> list[tuple[int, float]]:
-    """Xếp hạng các câu theo xác suất CTC của cả đoạn audio. Trả [(thứ tự câu, độ tin cậy 0–1 trong danh sách)]."""
+def rank(logp: np.ndarray, phrases: list[str], top: int = 5, shortlist: int = 3000,
+         bonus: float = LENGTH_BONUS) -> list[tuple[int, float]]:
+    """Xếp hạng các câu theo xác suất CTC của cả đoạn audio. Trả [(thứ tự câu, độ tin cậy 0–1 trong danh sách)].
+
+    bonus: điểm thưởng mỗi ký tự. CTC coi ký tự không chắc là "blank" gần như miễn phí, nên không thưởng thì câu ngắn
+    cụt luôn thắng câu đầy đủ.
+    """
     import torch
     heard = greedy(logp)
     if not heard:
@@ -142,7 +148,7 @@ def rank(logp: np.ndarray, phrases: list[str], top: int = 5, shortlist: int = 30
         targets[i, :len(x)] = torch.tensor(x)
     lp = torch.tensor(logp, dtype=torch.float32)[:, None].expand(-1, n, -1)
     loss = torch.nn.functional.ctc_loss(lp, targets, torch.full((n,), len(logp)), lengths, blank=BLANK, reduction="none")
-    score = -loss.numpy()
+    score = -loss.numpy() + bonus * lengths.numpy()
     prob = np.exp(score - score.max())
     prob /= prob.sum()
     order = np.argsort(-score)[:top]

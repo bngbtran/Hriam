@@ -40,3 +40,9 @@ frontend/tsconfig.tsbuildinfo
 # Gói nén mô hình/dữ liệu ở thư mục gốc và cache Hugging Face
 /*.zip
 __huggingface_repos__.json
+data/speech/manifest.jsonl
+data/speech/review.tsv
+data/speech/stats.json
+data/speech/tts/clips/
+data/speech/tts/hf/
+data/speech/tts/eval/

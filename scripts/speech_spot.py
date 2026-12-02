@@ -17,6 +17,7 @@ import argparse
 import json
 import random
 import sys
+from difflib import SequenceMatcher
 from pathlib import Path
 
 import numpy as np
@@ -25,9 +26,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ede_ctc  # noqa: E402
 import slide_text  # noqa: E402
 import speech_dataset as sd  # noqa: E402
+from app.core.ede_alphabet import is_valid_ede  # noqa: E402
 
 OUT = sd.OUT / "tts"
 MIN_CHARS = 5  # cụm ngắn hơn dễ khớp ngẫu nhiên
+# Không bao giờ nhận điểm thấp hơn mức này: cụm dài có quá ít mồi nhử cùng độ dài nên tỉ lệ sai bị ước lượng thấp. Chữ máy
+# nghe được ở vài clip dưới -2 giống tiếng Việt ("congphiic") chứ không giống cụm cần tìm. Chưa có người nghe lại.
+FLOOR = -2.0
+DECOYS = 3  # số mồi nhử cho mỗi cụm thật; càng nhiều thì ngưỡng càng ít dao động
 
 
 def emit(args) -> None:
@@ -51,9 +57,25 @@ def slide_phrases(slide: dict) -> dict[str, dict]:
     out: dict[str, dict] = {}
     for pair in slide["pairs"]:
         key = ede_ctc.romanize(pair["ede"])
-        if len(key) >= MIN_CHARS:
+        if len(key) >= MIN_CHARS and is_valid_ede(pair["ede"]) and "/" not in pair["ede"]:  # chữ số, "A/B" không đọc như viết
             out.setdefault(key, pair)
     return out
+
+
+def better_vietnamese(vi: str, slide_text_vi: str) -> str:
+    """PaddleOCR làm rụng chữ Việt có dấu ("công vic"). Tìm đoạn giống nhất trong chữ EasyOCR của cùng slide."""
+    if not vi:
+        return ""
+    target, tokens = ede_ctc.romanize(vi), slide_text_vi.split()
+    best, best_score = vi, 0.6
+    n = len(vi.split())
+    for size in range(max(1, n - 1), n + 3):
+        for i in range(len(tokens) - size + 1):
+            piece = " ".join(tokens[i:i + size])
+            score = SequenceMatcher(None, target, ede_ctc.romanize(piece)).ratio()
+            if score > best_score:
+                best, best_score = piece, score
+    return best.strip(" ()-:.,")
 
 
 def choose_threshold(real: list[float], decoy: list[float], max_fdr: float) -> tuple[float, float]:
@@ -61,8 +83,8 @@ def choose_threshold(real: list[float], decoy: list[float], max_fdr: float) -> t
     best = (0.01, 0.0)
     for t in sorted(set(real), reverse=True):
         n_real, n_decoy = sum(s >= t for s in real), sum(s >= t for s in decoy)
-        if n_decoy / n_real <= max_fdr:
-            best = (t, n_decoy / n_real)
+        if n_decoy / DECOYS / n_real <= max_fdr:
+            best = (t, n_decoy / DECOYS / n_real)
     return best
 
 
@@ -86,9 +108,8 @@ def build(args) -> None:
             keys = list(phrases)
             fake = []
             for key in keys:
-                near = [k for k in pool if abs(len(k) - len(key)) <= 1 and k not in fake]
-                if near:
-                    fake.append(rng.choice(near))
+                near = sorted((k for k in pool if k not in fake), key=lambda k: (abs(len(k) - len(key)), rng.random()))
+                fake += near[:DECOYS]
             a = int(slide["start"] / ede_ctc.FRAME)
             segment = emissions[a:int(slide["end"] / ede_ctc.FRAME)]
             for i, f0, f1, score in ede_ctc.spot(segment, keys + fake):
@@ -106,7 +127,9 @@ def build(args) -> None:
         r = [h for h in real if lo <= len(h["key"]) <= hi]
         d = [h["score"] for h in decoys if lo <= len(h["key"]) <= hi]
         t, fdr = choose_threshold([h["score"] for h in r], d, args.max_fdr) if r else (0.01, 0.0)
+        t = max(t, FLOOR)
         ok = [h for h in r if h["score"] >= t]
+        fdr = sum(s >= t for s in d) / DECOYS / max(1, len(ok))
         kept += ok
         thresholds.append({"chars": f"{lo}-{hi}", "threshold": t, "estimated_fdr": round(fdr, 3),
                            "kept": len(ok), "found": len(r)})
@@ -119,6 +142,7 @@ def build(args) -> None:
         if not mine:
             continue
         audio, sr = sf.read(sd.INTERIM / vid / "audio16k.wav", dtype="int16")
+        cues = sd.read_jsonl(sd.INTERIM / vid / "cues.jsonl")
         energy = sd.frame_energy(audio)
         info = json.loads((sd.VIDEOS / vid / "info.json").read_text(encoding="utf-8"))
         taken: list[tuple[float, float]] = []
@@ -131,7 +155,8 @@ def build(args) -> None:
             taken.append((h["start"], h["end"]))
             path = OUT / "clips" / vid / f"{vid}_{int(start * 100):07d}.wav"
             sf.write(path, audio[int(start * sr):int(end * sr)], sr, subtype="PCM_16")
-            rows_out.append({"path": sd.short(path).replace("\\", "/"), "text": h["ede"], "vi": h["vi"],
+            vietnamese = better_vietnamese(h["vi"], " ".join(c["text"] for c in cues if c["start"] <= h["start"] <= c["end"]))
+            rows_out.append({"path": sd.short(path).replace("\\", "/"), "text": h["ede"], "vi": vietnamese,
                              "duration": round(end - start, 2), "score": h["score"], "start": round(start, 2),
                              "end": round(end, 2), "video_id": vid, "source": info.get("webpage_url"),
                              **info.get("rights", {}), "status": "pending"})
