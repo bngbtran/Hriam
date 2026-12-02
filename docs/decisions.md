@@ -106,3 +106,4 @@ Mục đích là lấy dữ liệu, không làm video. Từ 11 video có hai lo�
 - **Nhận dạng** là xếp hạng câu trong danh sách đã duyệt, không phải chép lời bất kỳ. Giao diện luôn để người nói chọn.
 - **Mẫu chưa duyệt** được dùng ngay trên web theo quyết định của nhóm, có nhãn "chưa duyệt". Mẫu bị chấm Sai thì ngừng dùng. Tắt bằng `USE_PENDING_CLIPS=false`. Dữ liệu train (`export-clips`) vẫn chỉ lấy mẫu đã duyệt.
 - **Đọc:** ưu tiên giọng người thật (đã duyệt trước), rồi tới mô hình của dự án, cuối cùng là giọng Ba Na. 7,4 phút là ít để train giọng riêng, nên chỉ tinh chỉnh từ giọng Ba Na và chỉ thay khi qua quality gate.
+- **Cảnh báo về `asr_eval.json`:** top-1 92% đo trên xác suất tính từ cả video, nên máy được nghe thêm câu xung quanh. Khi mỗi câu đứng riêng như trên web, thử 60 câu chỉ đúng 27% (top-5 37%). Mẫu giọng có vẻ bị cắt sớm ở cuối: thêm 0,3 giây thì được 60% (top-5 68%). Chưa sửa.
