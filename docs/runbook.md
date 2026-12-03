@@ -41,3 +41,10 @@
 1. `python -m app.cli export-clips`, rồi `python scripts/tts_train.py prepare`.
 2. Chạy `notebooks/train_tts_kaggle.ipynb` trên Kaggle.
 3. Qua quality gate thì cho người bản ngữ nghe thử, rồi chép vào `models/tts-ede/` và khởi động lại `app`. Lùi lại: xoá thư mục đó.
+
+## Trích dữ liệu từ file
+
+- Cần `pip install -r requirements-speech.txt` và `alembic upgrade head`. Thiếu thư viện thì trang báo chưa dùng được.
+- File nằm ở `STORAGE_DIR/imports/<id>/`. Lỗi khi xử lý: xem `worker.log` trong đó, sửa rồi bấm "Chạy tiếp" (giữ các bước đã xong).
+- Máy chủ tắt giữa chừng thì lần khởi động sau tự chạy tiếp.
+- Giới hạn dung lượng: `MAX_IMPORT_MB`, mặc định 1024.

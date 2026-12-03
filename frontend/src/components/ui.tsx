@@ -3,8 +3,9 @@ import { Link, Navigate, useLocation } from "react-router-dom";
 import { errorText } from "../lib/api";
 import { useAuth } from "../lib/auth";
 
+// SQLite bỏ mất múi giờ; máy chủ luôn lưu giờ UTC nên thiếu thì thêm Z, không thì lệch 7 tiếng
 export const fmtDate = (s?: string | null) =>
-  s ? new Date(s).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" }) : "—";
+  s ? new Date(/T.*(Z|[+-]\d\d:\d\d)$/.test(s) || !s.includes("T") ? s : `${s}Z`).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" }) : "—";
 
 export function Spinner({ label = "Đang tải…" }: { label?: string }) {
   return <p className="muted" role="status"><span className="spin" aria-hidden /> {label}</p>;

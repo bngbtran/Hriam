@@ -1,6 +1,7 @@
 import { Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { RequireAuth } from "./components/ui";
+import { AdminImportDetail, AdminImports } from "./features/admin/AdminImports";
 import { AdminLayout } from "./features/admin/AdminLayout";
 import { AdminAppeals } from "./features/admin/AdminAppeals";
 import { AdminAudit } from "./features/admin/AdminAudit";
@@ -59,6 +60,8 @@ export function App() {
           <Route index element={<AdminHome />} />
           <Route path="moderation" element={<AdminModeration />} />
           <Route path="native-review" element={<NativeReview />} />
+          <Route path="imports" element={<AdminImports />} />
+          <Route path="imports/:id" element={<AdminImportDetail />} />
           <Route path="contributions" element={<AdminContributions />} />
           <Route path="lexical-candidates" element={<AdminCandidates />} />
           <Route path="dataset-releases" element={<AdminReleases />} />

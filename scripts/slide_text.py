@@ -138,7 +138,7 @@ def read_slide(ocr, frame: np.ndarray) -> list[dict]:
             continue
         at = color_split(crop)
         lines.append({"text": text, "at": None if at is None else round(at, 3), "conf": round(float(conf), 3),
-                      "x": round(x), "y": round(yc)})
+                      "x": round(x), "y": round(yc), "w": round(x1 - x), "h": round(h)})
     return lines
 
 

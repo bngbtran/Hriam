@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
-from .api.v1 import admin, assistant, auth, contributions, conversation, culture, forum, speech, translation
+from .api.v1 import admin, assistant, auth, contributions, conversation, culture, forum, imports, speech, translation
 from .core import errors, metrics
 from .core.config import ROOT, settings
 from .core.db import SessionLocal, engine
@@ -19,6 +19,7 @@ from .integrations import mt as mt_module
 from .integrations import tts as tts_module
 from .integrations.gemini import gemini
 from .integrations.mt import mt
+from .services.imports import runner as import_runner
 from .services.lexicon import term_index
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -43,7 +44,9 @@ async def lifespan(_: FastAPI):
     loop.run_in_executor(None, tts_module.init)
     loop.run_in_executor(None, asr_module.init)
     loop.run_in_executor(None, warm_dictionary)
+    loop.run_in_executor(None, import_runner.resume)
     yield
+    import_runner.stop()
 
 
 app = FastAPI(lifespan=lifespan, title="Hriăm API", version="1.0.0", openapi_url="/api/v1/openapi.json", docs_url="/api/v1/docs",
@@ -55,7 +58,7 @@ app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_cr
                    allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"],
                    allow_headers=["Authorization", "Content-Type", "Idempotency-Key"])
 
-for module in (auth, translation, speech, forum, contributions, admin, conversation, culture):
+for module in (auth, translation, speech, forum, contributions, admin, conversation, culture, imports):
     app.include_router(module.router, prefix="/api/v1")
 for router in (assistant.router, assistant.review_router):
     app.include_router(router, prefix="/api/v1")

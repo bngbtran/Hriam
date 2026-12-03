@@ -107,3 +107,13 @@ Mục đích là lấy dữ liệu, không làm video. Từ 11 video có hai lo�
 - **Mẫu chưa duyệt** được dùng ngay trên web theo quyết định của nhóm, có nhãn "chưa duyệt". Mẫu bị chấm Sai thì ngừng dùng. Tắt bằng `USE_PENDING_CLIPS=false`. Dữ liệu train (`export-clips`) vẫn chỉ lấy mẫu đã duyệt.
 - **Đọc:** ưu tiên giọng người thật (đã duyệt trước), rồi tới mô hình của dự án, cuối cùng là giọng Ba Na. 7,6 phút là ít để train giọng riêng, nên chỉ tinh chỉnh từ giọng Ba Na và chỉ thay khi qua quality gate.
 - **Nhận dạng, đo lại 03/12/2026:** 172 mẫu, mỗi mẫu nghe riêng từ file wav như trên web, chọn trong 6.661 câu: đúng câu đầu 88%, đúng trong 5 gợi ý 95%. Trước đó chỉ 27% và 37%, vì mốc thời gian trôi: mô hình trả 999 khung thay vì 1.000 cho mỗi 20 giây, nên mẫu ở cuối video dài bị cắt sớm tới 1,4 giây. Số 92% công bố lần đầu cũng sai, do đo trên kết quả nghe cả video. Số 88% vẫn lạc quan: chỉ một giọng, thu rõ, và mẫu do chính mô hình này chọn. Chưa đo với giọng người khác.
+
+### D9. Trích dữ liệu từ file tải lên (03/12/2026, bản thử)
+
+Trang `/admin/imports` đưa quy trình của D8 lên web: tải file, đọc chữ trên slide, ghép cặp Ê Đê và Việt, dò đoạn đọc, người duyệt từng mục. Dựa trên đặc tả trong `extract_data_from_video`.
+
+- **Không tự duyệt.** Chữ OCR gốc, đề xuất của máy và bản người sửa được lưu riêng. Duyệt xong mới vào từ điển và kho giọng đọc.
+- **Xử lý tại máy chủ**, mỗi lần một file, ở tiến trình riêng (`scripts/media_import.py`). OCR và mô hình nghe chạy ở hai tiến trình nối tiếp nhau vì máy 16 GB không đủ RAM cho cả hai.
+- **Tốc độ đo trên máy phát triển (CPU):** video 1 phút, 2 slide hết khoảng 2 phút. Video 5 phút, 5 slide hết 18 phút khi máy thiếu RAM.
+- **Khác đặc tả:** tải file qua web thay cho quét thư mục; vùng có tiếng tính theo năng lượng thay cho Silero VAD; xuất CSV và ZIP thay cho XLSX. Chưa có gộp và tách mục, hoàn tác, thông tin người nói.
+- **Chưa đo** tỉ lệ ghép đúng và tỉ lệ tìm đúng đoạn đọc trên nhiều video.

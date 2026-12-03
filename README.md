@@ -58,6 +58,7 @@ npm run dev                             # http://127.0.0.1:5173 (tự chuyển /
 
 - `/assistant`: trợ lý tra từ, đọc mẫu, luyện đọc. Từ Ê Đê chỉ lấy từ từ điển đã duyệt. Không có LLM vẫn chạy bằng luật.
 - `/conversation`: phòng hội thoại hai thiết bị, nói tiếng Ê Đê rồi chọn câu máy nghe được.
+- `/admin/imports`: tải video bài giảng lên, máy trích chữ Ê Đê, nghĩa và đoạn đọc, rồi quản trị viên duyệt từng mục.
 - `/admin/native-review`: người bản ngữ duyệt mẫu giọng, từ và câu mới, câu hỏi.
 
 Lấy data và giọng từ video trong `config/videos.yaml` (chi tiết: [docs/decisions.md](docs/decisions.md), mục D8):

@@ -74,6 +74,8 @@ class Settings:
     asr_enabled: bool = _env("ASR_ENABLED", "true").lower() == "true"
     asr_preload: bool = _env("ASR_PRELOAD", "false").lower() == "true"
     max_audio_seconds: int = int(_env("MAX_AUDIO_SECONDS", "15"))
+    # Trích dữ liệu từ file tải lên ở trang quản trị (scripts/media_import.py), dung lượng tối đa mỗi file
+    max_import_mb: int = int(_env("MAX_IMPORT_MB", "1024"))
     # LLM cho trợ lý và gợi ý từ đồng nghĩa: API tương thích OpenAI. Trống mà có GEMINI_API_KEY thì dùng Gemini
     llm_base_url: str = _env("LLM_BASE_URL", "https://api.openai.com/v1")
     llm_api_key: str = _env("LLM_API_KEY", "")

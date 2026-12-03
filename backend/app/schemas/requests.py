@@ -246,3 +246,23 @@ class NativeReviewIn(BaseModel):
 
 class ExpertAnswerIn(BaseModel):
     answer: str | None = Field(default=None, max_length=4000)  # trống: bỏ qua câu hỏi
+
+
+# ---------- Trích dữ liệu từ file tải lên ----------
+
+class ImportItemNewIn(BaseModel):
+    slide: int | None = Field(default=None, ge=0)
+
+
+class ImportItemIn(BaseModel):
+    ede: str = Field(default="", max_length=500)
+    vi: str = Field(default="", max_length=500)
+    start_s: float | None = Field(default=None, ge=0)
+    end_s: float | None = Field(default=None, ge=0)
+
+
+class ImportItemDecisionIn(BaseModel):
+    action: Literal["approve", "reject", "reopen"]
+    save_text: bool = True
+    save_voice: bool = True
+    edit: ImportItemIn | None = None

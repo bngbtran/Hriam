@@ -7,3 +7,6 @@ opencv-python-headless
 easyocr
 soundfile
 pytest==8.4.2
+# đọc chữ trên slide (scripts/slide_text.py, scripts/media_import.py)
+paddlepaddle
+paddleocr
