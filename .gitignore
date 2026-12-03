@@ -1,5 +1,4 @@
-# Mô hình (tải lên Hugging Face, không đưa vào git) và kết quả train
-/models/
+# Kết quả train tạm. Mô hình chính thức nằm ở models/, commit bằng Git LFS (.gitattributes)
 /runs/
 runs-edeToVietNam/
 runs-smoke/

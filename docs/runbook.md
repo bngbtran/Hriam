@@ -9,7 +9,8 @@
    ```bash
    git clone https://github.com/bngbtran/Hriam.git /opt/hriam && cd /opt/hriam
    cp deploy/.env.example deploy/.env    # điền đủ các khoá
-   mkdir -p models data/speech           # chép models/ede2vi, models/vi2ede và data/speech/tts từ máy train
+   git lfs install && git lfs pull       # tải mô hình dịch trong models/
+   mkdir -p data/speech                  # chép data/speech/tts từ máy train
    docker compose -f deploy/docker-compose.yml up -d --build
    docker compose -f deploy/docker-compose.yml exec app python -m app.cli create-admin --username admin
    docker compose -f deploy/docker-compose.yml exec app python -m app.cli import-clips
@@ -44,7 +45,7 @@
 
 ## Trích dữ liệu từ file
 
-- Cần `pip install -r requirements-speech.txt` và `alembic upgrade head`. Thiếu thư viện thì trang báo chưa dùng được.
+- Cần `pip install -r requirements.txt` và `alembic upgrade head`. Thiếu thư viện thì trang báo chưa dùng được.
 - File nằm ở `STORAGE_DIR/imports/<id>/`. Lỗi khi xử lý: xem `worker.log` trong đó, sửa rồi bấm "Chạy tiếp" (giữ các bước đã xong).
 - Máy chủ tắt giữa chừng thì lần khởi động sau tự chạy tiếp.
 - Giới hạn dung lượng: `MAX_IMPORT_MB`, mặc định 1024.

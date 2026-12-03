@@ -1,7 +1,46 @@
+# Mọi thư viện Python của dự án. Cài một lần, từ thư mục gốc (Python 3.12):
+#   pip install -r requirements.txt
+# CI chỉ cài phần 1, image deploy cài phần 1 và 2: giữ nguyên các dòng "## 2" và "## 3".
+
+## 1. Web, kiểm thử và xử lý âm thanh cơ bản
+fastapi==0.162.3
+uvicorn==0.54.0
+pydantic==2.14.3
+SQLAlchemy==2.0.58
+alembic==1.20.1
+argon2-cffi==25.1.0
+PyJWT==2.15.1
+httpx==0.28.1
+psycopg[binary]==3.3.9
+langgraph==1.2.25
+prometheus-client==0.26.0
+PyYAML==6.0.2
+google-genai==3.6.1
+numpy==2.3.5
+soundfile==0.14.0
+imageio-ffmpeg==0.8.2
+opencv-python-headless==4.13.0.92
+pytest==8.4.2
+pytest-cov==7.1.0
+ruff==0.17.6
+
+## 2. Mô hình dịch, đọc và nhận dạng giọng nói
+# Windows và macOS: bản CPU. Máy có card NVIDIA: cài torch bản CUDA trước (https://pytorch.org/get-started/locally/)
+torch==2.12.0
+transformers==5.22.1
+sentencepiece==0.2.2
+protobuf
+safetensors==0.8.0
+huggingface_hub
+
+## 3. Trích dữ liệu từ video (/admin/imports), dựng dữ liệu và train
+torchvision==0.27.0
+paddlepaddle==3.3.1
+paddleocr==3.7.0
+easyocr==1.7.2
+yt-dlp
 requests
 beautifulsoup4
-torch
-transformers==5.22.1
-sentencepiece
-protobuf
+openpyxl
+fonttools
 sacrebleu==2.6.0

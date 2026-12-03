@@ -66,7 +66,7 @@ class Translator:
         src, tgt = DIRECTIONS[direction]
         self.device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
         self.tokenizer = load_tokenizer(model, src_lang=LANG_CODES[src], tgt_lang=LANG_CODES[tgt])
-        self.model = AutoModelForSeq2SeqLM.from_pretrained(model).to(self.device).eval()
+        self.model = AutoModelForSeq2SeqLM.from_pretrained(model).to(self.device).float().eval()  # models/ lưu float16
         self.model.generation_config.max_length = None
         self.target_id = self.tokenizer.convert_tokens_to_ids(LANG_CODES[tgt])
         self.beams = beams

@@ -11,9 +11,9 @@ ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 HF_HOME=/data/hf-cache
 RUN apt-get update && apt-get install -y --no-install-recommends curl libsndfile1 && rm -rf /var/lib/apt/lists/* \
  && useradd -m -u 1000 app && mkdir -p /data && chown app /data
 WORKDIR /app
-COPY backend/requirements.txt backend/requirements-ml.txt backend/
+COPY requirements.txt ./
 RUN pip install torch==2.12.0 --index-url https://download.pytorch.org/whl/cpu \
- && pip install -r backend/requirements.txt -r backend/requirements-ml.txt
+ && sed '/^## 3/,$d' requirements.txt > /tmp/requirements.txt && pip install -r /tmp/requirements.txt
 COPY backend backend
 COPY config config
 COPY scripts/translate.py scripts/ede_tts.py scripts/ede_ctc.py scripts/

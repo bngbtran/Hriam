@@ -17,10 +17,11 @@ jobs:
         with:
           python-version: "3.12" # cùng bản với deploy/huggingface/Dockerfile
           cache: pip
-          cache-dependency-path: |
-            backend/requirements.txt
-            requirements-dev.txt
-      - run: pip install -r backend/requirements.txt -r requirements-dev.txt
+          cache-dependency-path: requirements.txt
+      - name: Cài thư viện (chỉ phần 1, test không cần mô hình)
+        run: |
+          sed '/^## 2/,$d' requirements.txt > /tmp/requirements.txt
+          pip install -r /tmp/requirements.txt
       - run: ruff check .
       - name: Test backend (coverage tối thiểu 80%)
         working-directory: backend

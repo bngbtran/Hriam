@@ -37,7 +37,7 @@ async def upload(request: Request, filename: str = Query(min_length=1, max_lengt
                  db: Session = Depends(get_db)):
     """Thân request là nội dung file. Trả 202: xử lý ở nền, hỏi lại bằng GET /admin/imports/{id}."""
     if not imports.available():
-        raise AppError(503, "IMPORT_UNAVAILABLE", "Máy chủ này chưa cài phần xử lý video (requirements-speech.txt).")
+        raise AppError(503, "IMPORT_UNAVAILABLE", "Máy chủ này chưa cài phần xử lý video (phần 3 trong requirements.txt).")
     if int(request.headers.get("content-length") or 0) > settings.max_import_mb * 1024 * 1024:
         raise AppError(413, "FILE_TOO_LARGE", f"File tối đa {settings.max_import_mb} MB.")
     file = imports.Upload(filename)

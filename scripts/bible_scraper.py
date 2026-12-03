@@ -4,8 +4,6 @@
     python scripts/bible_scraper.py inspect --book sa --chapter 1
     python scripts/bible_scraper.py crawl [--limit N]
     python scripts/bible_scraper.py crawl --vi-version BPT   # bản tiếng Việt hiện đại -> vi_bpt.jsonl
-
-Xem docs/HUONG_DAN.md để biết chi tiết.
 """
 from __future__ import annotations
 
