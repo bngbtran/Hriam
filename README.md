@@ -74,7 +74,7 @@ npm install
 npm run dev
 ```
 
-Mở **http://127.0.0.1:5173** và đăng nhập bằng tài khoản `admin` vừa tạo.
+Mở **http://localhost:5173** và đăng nhập bằng tài khoản `admin` vừa tạo.
 
 Chỉ muốn chạy một cổng: `npm run build` trong `frontend/`, khởi động lại backend rồi mở http://127.0.0.1:8000.
 
