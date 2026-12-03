@@ -181,7 +181,7 @@ export function ConversationPage() {
                 placeholder={speaker === "ede" ? "Nhập câu tiếng Ê Đê…" : "Nhập câu tiếng Kinh…"}
               />
               {speaker === "ede" && <EdeKeyboard target={ref} onChange={setText} compact />}
-              {sharedSpeech.listening && <p className="interim" aria-live="polite">{sharedSpeech.interim || "Đang nghe…"}</p>}
+              {(sharedSpeech.listening || sharedSpeech.processing) && <p className="interim" aria-live="polite">{sharedSpeech.interim || "Đang nghe…"}</p>}
               {sharedSpeech.error && <p className="field-error">{sharedSpeech.error}</p>}
               <ErrorBox error={translate.error} />
               <div className="row">
@@ -712,7 +712,7 @@ export function RoomPage() {
         />
 
         {myLang === "ede" && <EdeKeyboard target={inputRef} onChange={setInputText} compact />}
-        {speech.listening && <p className="interim" aria-live="polite">{speech.interim || "Đang nghe…"}</p>}
+        {(speech.listening || speech.processing) && <p className="interim" aria-live="polite">{speech.interim || "Đang nghe…"}</p>}
         {speech.error && <p className="field-error">{speech.error}</p>}
         <p className="muted small speech-note">
           {myLang === "vi" ? SPEECH_NOTICE : "Nhận dạng tiếng Ê Đê đang thử nghiệm: máy đưa vài câu để bạn chọn. Âm thanh không được lưu."}
