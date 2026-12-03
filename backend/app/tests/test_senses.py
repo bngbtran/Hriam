@@ -151,6 +151,13 @@ def test_llm_reads_the_conversation_and_picks(client, fake_llm, machine):
     assert any("viết về gia đình" in m["content"] for m in fake_llm.calls[-1][1])
 
 
+def test_reading_the_last_sentence_speaks_its_translation(client, machine):
+    d = ask(client, "dịch: ba tôi đi")
+    d = ask(client, "đọc câu đó", d["session_id"])
+    assert d["route"] == "pronounce" and d["speak"] == d["translation"]["text"] == "ama kâo nao" and len(machine) == 1
+    assert ask(client, "đọc lại câu đó", d["session_id"])["speak"] == "ama kâo nao"
+
+
 def test_llm_finds_words_outside_the_table_but_ede_comes_from_the_dictionary(client, fake_llm):
     fake_llm.replies = [{"route": "lookup", "term": "nhà ta", "source": "vi", "ambiguous": [
         {"word": "ta", "nth": 0, "pick": None, "options": [

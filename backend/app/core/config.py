@@ -78,6 +78,7 @@ class Settings:
     llm_base_url: str = _env("LLM_BASE_URL", "https://api.openai.com/v1")
     llm_api_key: str = _env("LLM_API_KEY", "")
     llm_model: str = _env("LLM_MODEL", "")
+    llm_fallback_model: str = _env("LLM_FALLBACK_MODEL", "")  # cùng nhà cung cấp, dùng khi mô hình chính quá tải hoặc hết hạn mức
     llm_timeout_s: float = float(_env("LLM_TIMEOUT_S", "20"))
     # Langfuse tự host (tuỳ chọn): để trống thì chỉ lưu truy vết trong bảng agent_turns
     langfuse_host: str = _env("LANGFUSE_HOST", "")

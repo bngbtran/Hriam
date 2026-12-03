@@ -151,6 +151,23 @@ def test_llm_error_never_contains_the_key(monkeypatch):
     assert "khoa-bi-mat" not in str(e.value)
 
 
+def test_busy_model_is_replaced_by_the_fallback(monkeypatch):
+    import httpx
+    used = []
+
+    def post(url, json, headers, timeout):
+        used.append(json["model"])
+        ok = {"choices": [{"message": {"content": "chào"}}]}
+        return httpx.Response(503 if json["model"] == "chinh" else 200, json=ok, request=httpx.Request("POST", url))
+    monkeypatch.setattr(llm_module.Llm, "_endpoint", staticmethod(lambda: ("http://x", "k", "chinh")))
+    monkeypatch.setattr(httpx, "post", post)
+    object.__setattr__(llm_module.settings, "llm_fallback_model", "phu")
+    try:
+        assert llm_module.Llm().chat("s", [{"role": "user", "content": "q"}], "general").model == "phu" and used == ["chinh", "phu"]
+    finally:
+        object.__setattr__(llm_module.settings, "llm_fallback_model", "")
+
+
 def test_phrase_not_in_dictionary_is_answered_word_by_word(client):
     d = ask(client, "phòng cơm tiếng Ê Đê là gì?")
     assert d["route"] == "lookup" and [e["ede"] for e in d["entries"]] == ["Adŭ", "Êsei"]

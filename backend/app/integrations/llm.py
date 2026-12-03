@@ -20,6 +20,9 @@ EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
 PHONE = re.compile(r"(?<!\d)(?:\+?84|0)[\d .-]{8,13}\d(?!\d)")
 
 
+BUSY = (429, 500, 502, 503, 504)
+
+
 class LlmError(RuntimeError):
     pass
 
@@ -56,8 +59,12 @@ class Llm:
         if as_json:
             body["response_format"] = {"type": "json_object"}
         try:
-            r = httpx.post(f"{base}/chat/completions", json=body, headers={"Authorization": f"Bearer {key}"},
-                           timeout=settings.llm_timeout_s)
+            for name in dict.fromkeys(m for m in (model, settings.llm_fallback_model) if m):
+                model = body["model"] = name
+                r = httpx.post(f"{base}/chat/completions", json=body, headers={"Authorization": f"Bearer {key}"},
+                               timeout=settings.llm_timeout_s)
+                if r.status_code not in BUSY:
+                    break
             r.raise_for_status()
             data = r.json()
             text = data["choices"][0]["message"]["content"] or ""
