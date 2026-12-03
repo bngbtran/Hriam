@@ -29,10 +29,16 @@ flowchart LR
 
 ## Trợ lý
 
-`router → dictionary → lookup | pronounce | practice → guardrail`, hoặc `router → general | escalate → guardrail`.
+`router → disambiguate → clarify | dictionary → lookup | translate | pronounce | practice → guardrail`, hoặc
+`router → general | escalate → guardrail`.
 
-- **Router:** LLM trả JSON. Không có LLM, LLM lỗi, hoặc LLM trả hướng không có thật thì dùng luật (`rules-v1`).
-- **Chữ Ê Đê chỉ đến từ từ điển đã duyệt.** LLM không viết câu trả lời cho hướng tra từ, đọc và luyện đọc.
+- **Router:** LLM đọc 8 lượt gần nhất và trả JSON: hướng, phần cần dịch (đã thay "từ đó", "câu trên" bằng chữ thật), và nghĩa của từ đồng âm.
+  Không có LLM, LLM lỗi, hoặc LLM trả hướng không có thật thì dùng luật (`rules-v2`), vẫn hiểu "còn mẹ thì sao", "đọc từ đó".
+- **Từ đồng âm** (`services/senses.py`): nghĩa đoán theo các từ xung quanh hoặc theo LLM. Chưa đủ rõ thì dừng, đưa các nghĩa kèm chữ Ê Đê
+  trong từ điển, người dùng bấm hoặc gõ để chọn; chọn xong vẫn đổi lại được. Trước khi dịch máy, từ được viết lại cho rõ nghĩa
+  ("Ba tôi" thành "Bố tôi"). Sau khi dịch, nếu chữ của nghĩa đã chọn không có trong bản dịch thì ghi lưu ý.
+  Không có LLM thì chỉ biết các từ trong bảng `HOMOGRAPHS` và các mục từ điển có ghi chú nghĩa khác nhau.
+- **Chữ Ê Đê chỉ đến từ từ điển đã duyệt hoặc mô hình dịch của nhóm.** LLM không viết chữ Ê Đê, kể cả khi `MT_PROVIDER` cho phép Gemini.
 - **Hậu kiểm** chặn từ Ê Đê không có trong kết quả công cụ. Giới hạn: không bắt được từ bịa trùng hình với một âm tiết tiếng Việt.
 - **Không có trong từ điển** thì tạo câu hỏi cho người bản ngữ; họ trả lời, người hỏi nhận thông báo.
 - Mỗi lượt lưu `trace_id`, các bước, thời gian và đánh giá 👍/👎 vào `agent_turns`. Có cấu hình Langfuse thì gửi thêm sang đó.

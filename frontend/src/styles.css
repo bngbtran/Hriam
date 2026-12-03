@@ -530,17 +530,44 @@ h2.big { font-size: clamp(30px, 4vw, 44px); margin-bottom: 12px; }
 .heard { display: grid; gap: 8px; width: 100%; } .heard p { margin: 0; }
 .heard .btn { display: grid; gap: 2px; justify-content: start; justify-items: start; text-align: left; white-space: normal; }
 
-/* Trợ lý */
-.chat { display: grid; gap: 18px; } .chat-pair { display: grid; gap: 8px; }
-.bubble { margin: 0; padding: 12px 16px; max-width: 88%; justify-self: start; background: var(--paper); border: 1px solid var(--line);
-          border-radius: 18px 18px 18px 6px; }
-.bubble p { margin: 0 0 6px; } .bubble .answer { white-space: pre-line; }
-.bubble.me { justify-self: end; border-radius: 18px 18px 6px 18px; background: var(--gold-soft); color: var(--gold-ink); }
-.bubble .icon.on { border-color: var(--accent); background: var(--accent-soft); }
-.chat-samples { padding: 0 0 18px; }
+/* Trợ lý: danh sách bên trái, trò chuyện bên phải, ô nhập luôn ở đáy màn hình */
+.assistant { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 32px; padding-top: 24px; }
+.chat-list { position: sticky; top: 88px; align-self: start; display: grid; gap: 14px; max-height: calc(100vh - 110px); }
+.chat-list nav { display: grid; gap: 2px; overflow-y: auto; }
+.chat-list nav button { padding: 9px 12px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; font-size: 14px;
+                        text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-list nav button:hover { background: var(--gold-soft); } .chat-list nav button.on { background: var(--gold-soft); color: var(--gold-ink); font-weight: 600; }
+.chat-list p { margin: 0; } .chat-list-toggle { display: none; }
+.chat-main { display: flex; flex-direction: column; min-height: calc(100vh - 130px); max-width: 780px; width: 100%; margin: 0 auto; }
+.chat-empty { margin: auto 0; padding: 32px 0; text-align: center; }
+.chat-empty h1 { font-size: clamp(24px, 3vw, 34px); } .chat-empty > p { max-width: 560px; margin: 0 auto 20px; }
+.chat { display: grid; gap: 26px; } .chat-pair { display: grid; gap: 16px; } .chat-end { scroll-margin-bottom: 170px; }
+.bubble.me { margin: 0; padding: 11px 16px; max-width: 80%; justify-self: end; border-radius: 18px 18px 6px 18px; background: var(--gold-soft);
+             color: var(--gold-ink); white-space: pre-line; overflow-wrap: anywhere; }
+.reply { min-width: 0; overflow-wrap: anywhere; } .reply p { margin: 0 0 8px; } .reply .answer { white-space: pre-line; }
+.reply .big { font-size: 22px; line-height: 1.4; font-weight: 600; white-space: pre-line; }
+.reply-tools { display: flex; gap: 6px; } .reply .icon.on { border-color: var(--accent); background: var(--accent-soft); }
+.sense-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 12px 0; }
+.sense-options button { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper);
+                        color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.sense-options button:hover:enabled { border-color: var(--accent); background: var(--accent-soft); }
+.sense-options button span { font-size: 18px; } .sense-options button span.muted { font-size: 14px; }
+.sense-change { margin: 0 8px 10px 0; padding: 5px 12px; border: 1px dashed var(--line); border-radius: 999px; background: none; color: var(--muted);
+                font: inherit; font-size: 14px; cursor: pointer; }
+.sense-change:hover:enabled { border-color: var(--accent); color: var(--accent); }
+.chat-samples { padding: 0; justify-content: center; }
 .chat-samples button { background: var(--paper); color: var(--ink); border-color: var(--line); }
 .chat-samples button:hover { color: var(--accent); border-color: var(--accent); }
-.chat-form { display: flex; gap: 10px; margin: 18px 0 14px; } .chat-form input { flex: 1; min-width: 0; }
+.composer { position: sticky; bottom: 0; margin-top: auto; padding: 14px 0 10px; background: var(--bg, var(--paper)); }
+.composer > p { margin: 8px 0 0; text-align: center; }
+.chat-form { display: flex; align-items: flex-end; gap: 8px; padding: 8px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); }
+.chat-form:focus-within { border-color: var(--accent); }
+.chat-form textarea { flex: 1; min-width: 0; min-height: 0; padding: 9px 10px; border: 0; background: none; box-shadow: none; resize: none; outline: none; font: inherit; }
+@media (max-width: 860px) {
+  .assistant { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-top: 14px; }
+  .chat-list { display: none; position: static; max-height: 50vh; } .chat-list.open { display: grid; }
+  .chat-list-toggle { display: inline-flex; align-self: flex-start; margin-bottom: 14px; }
+}
 
 /* Trang duyệt của người bản ngữ */
 .review-text { font-size: 20px; } .review-actions { display: grid; gap: 10px; margin-top: 6px; }

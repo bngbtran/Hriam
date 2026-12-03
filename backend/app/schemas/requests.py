@@ -216,9 +216,17 @@ class VerifyPhoneCodeIn(BaseModel):
 
 # ---------- Trợ lý, đề xuất từ, duyệt clip ----------
 
+class SenseChoiceIn(BaseModel):
+    """Nghĩa người dùng bấm chọn: lượt trả lời nào, từ đồng âm thứ mấy trong lượt đó, nghĩa thứ mấy."""
+    trace_id: str = Field(min_length=1, max_length=64)
+    at: int = Field(ge=0, le=50)
+    index: int = Field(ge=0, le=10)
+
+
 class AskIn(BaseModel):
-    question: str = Field(min_length=1, max_length=500)
+    question: str = Field(min_length=1, max_length=1000)
     session_id: str | None = Field(default=None, pattern=r"^[0-9a-fA-F-]{36}$")
+    choice: SenseChoiceIn | None = None
 
 
 class AgentFeedbackIn(BaseModel):

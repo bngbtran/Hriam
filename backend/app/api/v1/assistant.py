@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from ...core import ratelimit
 from ...core.db import get_db
-from ...core.deps import audit, client_key, notify, optional_user, paginate, require
+from ...core.deps import audit, client_key, current_user, notify, optional_user, paginate, require
 from ...core.errors import AppError, not_found, ok
 from ...models import AgentTurn, AudioClip, ExpertQuestion, Suggestion, User
 from ...schemas.requests import AgentFeedbackIn, AskIn, ExpertAnswerIn, NativeReviewIn, SuggestIn
@@ -25,9 +25,20 @@ def ask(body: AskIn, request: Request, user: User | None = Depends(optional_user
     ratelimit.check("agent", client_key(request, user))
     if not body.question.strip():
         raise AppError(422, "EMPTY_TEXT", "Hãy nhập câu hỏi.")
-    result = agent.ask(db, user, body.question, body.session_id)
+    result = agent.ask(db, user, body.question, body.session_id, body.choice.model_dump() if body.choice else None)
     db.commit()
     return ok(result)
+
+
+@router.get("/assistant/sessions")
+def my_sessions(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    return ok(agent.sessions(db, user))
+
+
+@router.get("/assistant/sessions/{session_id}")
+def session_turns(session_id: uuid.UUID, user: User | None = Depends(optional_user), db: Session = Depends(get_db)):
+    """Khách chỉ mở được cuộc trò chuyện của khách, và phải biết mã ngẫu nhiên của nó (trình duyệt tự nhớ)."""
+    return ok(agent.session_turns(db, user, str(session_id)))
 
 
 @router.post("/assistant/feedback")

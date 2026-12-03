@@ -93,7 +93,7 @@ def test_unknown_word_creates_ticket_that_an_expert_can_answer(client):
 def test_llm_router_and_general_answer(client, fake_llm):
     fake_llm.replies = ['{"route": "general", "term": ""}', "Chào bạn, mình giúp bạn tra từ."]
     d = ask(client, "chào bạn nhé")
-    assert (d["route"], d["router"], d["answer"]) == ("general", "llm-v1", "Chào bạn, mình giúp bạn tra từ.")
+    assert (d["route"], d["router"], d["answer"]) == ("general", "llm-v2", "Chào bạn, mình giúp bạn tra từ.")
 
 
 @pytest.mark.parametrize("invented", ["Từ đó là “Hriăm mơ̆ng”.", "Bạn nói Kbrang nhé.", "Trong tiếng Ê Đê là êsei."])
@@ -106,12 +106,12 @@ def test_guardrail_blocks_invented_ede_words(client, fake_llm, invented):
 def test_llm_failure_falls_back_to_rules(client, fake_llm):
     fake_llm.replies = [LlmError("ReadTimeout")]
     d = ask(client, "cơm tiếng Ê Đê là gì?")
-    assert (d["route"], d["router"]) == ("lookup", "rules-v1")
+    assert (d["route"], d["router"]) == ("lookup", "rules-v2")
 
 
 def test_llm_cannot_pick_an_unknown_route(client, fake_llm):
     fake_llm.replies = ['{"route": "delete_everything", "term": "x"}']
-    assert ask(client, "cơm tiếng Ê Đê là gì?")["router"] == "rules-v1"
+    assert ask(client, "cơm tiếng Ê Đê là gì?")["router"] == "rules-v2"
 
 
 def test_trace_is_stored_and_feedback_is_scored(client):
@@ -122,7 +122,7 @@ def test_trace_is_stored_and_feedback_is_scored(client):
     with SessionLocal() as db:
         turn = db.get(AgentTurn, d["trace_id"])
         assert turn.score == 1 and turn.session_id == session
-        assert [s["name"] for s in turn.spans] == ["router", "dictionary_lookup", "guardrail"]
+        assert [s["name"] for s in turn.spans] == ["router", "senses", "dictionary_lookup", "guardrail"]
 
 
 @pytest.mark.parametrize("trace_id,status", [("", 422), ("khong-co", 404)])
@@ -327,7 +327,7 @@ def test_metrics_use_route_templates_not_raw_urls(client):
     ask(client, "cơm tiếng Ê Đê là gì?")
     client.get(f"/api/v1/lexicon/entries/{uuid.uuid4()}")
     text = client.get("/metrics").text
-    assert 'hriam_agent_requests_total{route="lookup",router="rules-v1"}' in text
+    assert 'hriam_agent_requests_total{route="lookup",router="rules-v2"}' in text
     assert 'route="/lexicon/entries/{entry_id}"' in text
 
 

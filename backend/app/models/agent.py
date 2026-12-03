@@ -18,8 +18,10 @@ class AgentTurn(Base):
     question: Mapped[str] = mapped_column(Text)
     answer: Mapped[str] = mapped_column(Text)
     route: Mapped[str] = mapped_column(String(20), index=True)
-    router: Mapped[str] = mapped_column(String(40))  # rules-v1, llm-v1
+    router: Mapped[str] = mapped_column(String(40))  # rules-v2, llm-v2, choice (người dùng chọn nghĩa)
     spans: Mapped[list] = mapped_column(JSON, default=list)
+    # phần có cấu trúc của câu trả lời (mục từ, bản dịch, các nghĩa của từ đồng âm) để hiện lại và để hiểu câu nói tiếp
+    data: Mapped[dict | None] = mapped_column(JSON)
     latency_ms: Mapped[int] = mapped_column(Integer, default=0)
     score: Mapped[int | None] = mapped_column(Integer)  # 1 hữu ích, 0 không hữu ích
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
