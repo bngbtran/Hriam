@@ -99,11 +99,11 @@ Mục đích là lấy dữ liệu, không làm video. Từ 11 video có hai lo�
 | Dữ liệu | File | Số lượng | Vào dự án |
 |---|---|---|---|
 | Chữ trên slide (Ê Đê, nghĩa Việt) | `data/speech/tts/pairs.jsonl` | 281 cụm, 139 cụm có nghĩa, 191 cụm chưa có trong từ điển | `import-pairs`: hàng chờ duyệt từ điển |
-| Giọng đọc đúng cụm đó | `data/speech/tts/manifest.jsonl` và file wav | 349 mẫu, 7,4 phút, 104 cụm khác nhau | `import-clips`: hàng chờ duyệt giọng |
+| Giọng đọc đúng cụm đó | `data/speech/tts/manifest.jsonl` và file wav | 350 mẫu, 7,6 phút, 104 cụm khác nhau | `import-clips`: hàng chờ duyệt giọng |
 
 - **Tìm giọng:** mô hình CTC đa ngữ dò từng cụm trên slide trong audio của chính slide đó. Ngưỡng nhận chọn bằng cụm mồi nhử, tỉ lệ ghép nhầm ước lượng không quá 5%. Chưa có người nghe kiểm chứng.
 - **Chữ OCR rụng nguyên âm** ("m hĕ?" thay cho "mŏ hĕ?") bị loại. Đã thử tự điền theo ngữ cảnh nhưng ra "mă hĕ?", nên không dùng.
 - **Nhận dạng** là xếp hạng câu trong danh sách đã duyệt, không phải chép lời bất kỳ. Giao diện luôn để người nói chọn.
 - **Mẫu chưa duyệt** được dùng ngay trên web theo quyết định của nhóm, có nhãn "chưa duyệt". Mẫu bị chấm Sai thì ngừng dùng. Tắt bằng `USE_PENDING_CLIPS=false`. Dữ liệu train (`export-clips`) vẫn chỉ lấy mẫu đã duyệt.
-- **Đọc:** ưu tiên giọng người thật (đã duyệt trước), rồi tới mô hình của dự án, cuối cùng là giọng Ba Na. 7,4 phút là ít để train giọng riêng, nên chỉ tinh chỉnh từ giọng Ba Na và chỉ thay khi qua quality gate.
-- **Cảnh báo về `asr_eval.json`:** top-1 92% đo trên xác suất tính từ cả video, nên máy được nghe thêm câu xung quanh. Khi mỗi câu đứng riêng như trên web, thử 60 câu chỉ đúng 27% (top-5 37%). Mẫu giọng có vẻ bị cắt sớm ở cuối: thêm 0,3 giây thì được 60% (top-5 68%). Chưa sửa.
+- **Đọc:** ưu tiên giọng người thật (đã duyệt trước), rồi tới mô hình của dự án, cuối cùng là giọng Ba Na. 7,6 phút là ít để train giọng riêng, nên chỉ tinh chỉnh từ giọng Ba Na và chỉ thay khi qua quality gate.
+- **Nhận dạng, đo lại 03/12/2026:** 172 mẫu, mỗi mẫu nghe riêng từ file wav như trên web, chọn trong 6.661 câu: đúng câu đầu 88%, đúng trong 5 gợi ý 95%. Trước đó chỉ 27% và 37%, vì mốc thời gian trôi: mô hình trả 999 khung thay vì 1.000 cho mỗi 20 giây, nên mẫu ở cuối video dài bị cắt sớm tới 1,4 giây. Số 92% công bố lần đầu cũng sai, do đo trên kết quả nghe cả video. Số 88% vẫn lạc quan: chỉ một giọng, thu rõ, và mẫu do chính mô hình này chọn. Chưa đo với giọng người khác.

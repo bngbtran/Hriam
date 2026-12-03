@@ -6,7 +6,10 @@
 Danh sách câu giống lúc chạy thật: từ điển, câu ví dụ, cùng mọi cụm trên slide. Mức thưởng được chọn trên các video khác
 rồi đo trên video còn lại (leave-one-video-out), nên con số không bị chỉnh theo chính dữ liệu đo.
 
-Con số này LẠC QUAN hơn thực tế: clip chỉ có một giọng, thu rõ, và được chính mô hình này chọn ra vì nghe khớp. Muốn biết
+Mỗi mẫu được nghe riêng từ file wav, đúng như lúc web nhận một lượt nói. Không cắt từ kết quả nghe cả video: cách đó cho mô
+hình nghe cả câu xung quanh nên từng báo 92%, cao hơn nhiều so với dùng thật.
+
+Con số này vẫn LẠC QUAN hơn thực tế: mẫu chỉ có một giọng, thu rõ, và được chính mô hình này chọn ra vì nghe khớp. Muốn biết
 chất lượng với người dùng thật cần ghi âm giọng khác.
 """
 from __future__ import annotations
@@ -21,7 +24,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ede_ctc  # noqa: E402
 import speech_dataset as sd  # noqa: E402
 
-BONUSES = (0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0)
+BONUSES = (0.0, 1.0, 2.0, 3.0)
+PER_PHRASE = 2  # một cụm đọc lặp nhiều lần: chỉ lấy vài lần để không lấn át cụm khác
 OUT = sd.OUT / "tts" / "asr_eval.json"
 
 
@@ -35,28 +39,34 @@ def phrase_list(clips: list[dict]) -> list[str]:
     return [p for k, p in seen.items() if k]
 
 
+def isolated(listener: ede_ctc.Listener, path: Path) -> np.ndarray:
+    import soundfile as sf  # noqa: PLC0415
+    audio, _ = sf.read(path, dtype="float32")
+    return listener.logp(ede_ctc.with_silence(audio))
+
+
 def main() -> None:
     clips = sd.read_jsonl(sd.OUT / "tts" / "manifest.jsonl")
     if not clips:
         sys.exit("Chưa có data/speech/tts/manifest.jsonl, chạy speech_spot.py build trước.")
     phrases = phrase_list(clips)
     index = {ede_ctc.romanize(p): i for i, p in enumerate(phrases)}
-    hits: dict[str, list[list[tuple[bool, bool]]]] = {}
-    for vid in sorted({c["video_id"] for c in clips}):
-        emissions = np.load(sd.INTERIM / vid / "emissions.npy").astype(np.float32)
-        hits[vid] = []
-        seen: set[str] = set()
-        for c in (c for c in clips if c["video_id"] == vid):
-            key = ede_ctc.romanize(c["text"])
-            if sum(k.startswith(key + "|") for k in seen) >= 3:  # một cụm đọc lặp nhiều lần: lấy tối đa 3
-                continue
-            seen.add(f"{key}|{c['start']}")
-            logp = emissions[int(c["start"] / ede_ctc.FRAME):int(c["end"] / ede_ctc.FRAME)]
-            row = []
-            for bonus in BONUSES:
-                top = [i for i, _ in ede_ctc.rank(logp, phrases, top=5, bonus=bonus)]
-                row.append((top[:1] == [index[key]], index[key] in top))
-            hits[vid].append(row)
+    listener = ede_ctc.Listener()
+    hits: dict[str, list] = {}
+    per_phrase: dict[str, int] = {}
+    for c in clips:
+        key = ede_ctc.romanize(c["text"])
+        per_phrase[key] = per_phrase.get(key, 0) + 1
+        if per_phrase[key] > PER_PHRASE:
+            continue
+        logp = isolated(listener, sd.ROOT / c["path"])
+        row = []
+        for bonus in BONUSES:
+            top = [i for i, _ in ede_ctc.rank(logp, phrases, top=5, bonus=bonus)]
+            row.append((top[:1] == [index[key]], index[key] in top))
+        hits.setdefault(c["video_id"], []).append(row)
+        print(".", end="", flush=True)
+    print()
     table = {v: np.array(rows, float) for v, rows in hits.items()}  # (clip, mức thưởng, [top1, top5])
     everything = np.concatenate(list(table.values()))
     folds = []

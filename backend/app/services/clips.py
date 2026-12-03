@@ -22,18 +22,27 @@ DATASET = AUDIO_ROOT / "tts" / "train.jsonl"
 
 
 def import_manifest(db: Session, path: Path = MANIFEST) -> dict:
-    """Thêm clip mới; clip đã có (cùng path) giữ nguyên để không mất kết quả duyệt."""
-    known = set(db.scalars(select(AudioClip.path)))
-    report = {"imported": 0, "skipped": 0}
-    for line in path.read_text(encoding="utf-8").splitlines():
-        row = json.loads(line)
-        if row["path"] in known:
-            report["skipped"] += 1
+    """Đồng bộ mẫu giọng theo manifest: mẫu chưa duyệt theo lần cắt mới, mẫu đã duyệt hay bị loại giữ nguyên."""
+    known = {c.path: c for c in db.scalars(select(AudioClip))}
+    rows = {r["path"]: r for r in map(json.loads, path.read_text(encoding="utf-8").splitlines())}
+    report = {"imported": 0, "updated": 0, "removed": 0, "kept_reviewed": 0}
+    for key, row in rows.items():
+        clip = known.get(key)
+        if clip and clip.status != "pending":
+            report["kept_reviewed"] += 1
             continue
-        db.add(AudioClip(path=row["path"], text_suggested=row["text"], text_vi=row.get("vi") or None, start_s=row["start"],
-                         end_s=row["end"], source_video=row.get("source") or row["video_id"], license=row.get("license"),
-                         consent=row.get("consent") is True, aligned_score=row.get("score")))
-        report["imported"] += 1
+        if not clip:
+            clip = AudioClip(path=key)
+            db.add(clip)
+        report["updated" if key in known else "imported"] += 1
+        clip.text_suggested, clip.text_vi = row["text"], row.get("vi") or None
+        clip.start_s, clip.end_s, clip.aligned_score = row["start"], row["end"], row.get("score")
+        clip.source_video, clip.license = row.get("source") or row["video_id"], row.get("license")
+        clip.consent = row.get("consent") is True
+    for key, clip in known.items():
+        if key not in rows and clip.status == "pending" and rows:  # manifest rỗng thì không xoá gì
+            db.delete(clip)
+            report["removed"] += 1
     db.flush()
     return report
 

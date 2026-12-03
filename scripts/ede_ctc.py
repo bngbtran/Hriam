@@ -30,6 +30,32 @@ def encode(text: str) -> list[int]:
     return [VOCAB[c] for c in romanize(text)]
 
 
+def with_silence(audio: np.ndarray, seconds: float = 0.4) -> np.ndarray:
+    """Thêm khoảng lặng hai đầu: câu sát mép file thì mô hình hay bỏ mất âm đầu và âm cuối."""
+    pad = np.zeros(int(seconds * SR), np.float32)
+    return np.concatenate([pad, audio, pad])
+
+
+CHUNK = 20.0  # giây mỗi lần đưa vào mô hình
+
+
+def full_length(frames: np.ndarray, seconds: float) -> np.ndarray:
+    """Thêm khung cho đủ seconds / FRAME: mô hình trả thiếu một khung mỗi lần chạy (20 giây ra 999 khung). Không bù thì mốc thời
+    gian trôi sớm dần, 60 ms mỗi phút, và mẫu cắt từ cuối video dài lệch hơn một giây."""
+    missing = round(seconds / FRAME) - len(frames)
+    return np.concatenate([frames, np.repeat(frames[-1:], missing, axis=0)]) if missing > 0 and len(frames) else frames
+
+
+def restore_time(emissions: np.ndarray, seconds: float) -> np.ndarray:
+    """Sửa emissions.npy đã lưu trước khi có full_length: bù khung thiếu ở cuối từng đoạn 20 giây."""
+    whole, per_chunk = int(seconds // CHUNK), round(CHUNK / FRAME)
+    if not whole or len(emissions) > round(seconds / FRAME) - whole:  # đã đủ khung
+        return emissions
+    short = per_chunk - 1
+    parts = [full_length(emissions[i * short:(i + 1) * short], CHUNK) for i in range(whole)]
+    return np.concatenate([*parts, emissions[whole * short:]])
+
+
 class Listener:
     """Mô hình CTC: audio 16 kHz -> log-xác suất từng ký tự mỗi 20 ms."""
 
@@ -44,7 +70,7 @@ class Listener:
         self.model = Wav2Vec2ForCTC.from_pretrained(repo).eval()
         self.extractor = AutoFeatureExtractor.from_pretrained(repo)
 
-    def logp(self, audio: np.ndarray, chunk_s: float = 20.0) -> np.ndarray:
+    def logp(self, audio: np.ndarray, chunk_s: float = CHUNK) -> np.ndarray:
         """audio: float32 trong [-1, 1], 16 kHz, mono."""
         import torch
         parts, step = [], int(chunk_s * SR)
@@ -54,7 +80,7 @@ class Listener:
                 if len(piece) < 400:
                     continue
                 x = self.extractor(piece, sampling_rate=SR, return_tensors="pt").input_values
-                parts.append(torch.log_softmax(self.model(x).logits[0], dim=-1).numpy())
+                parts.append(full_length(torch.log_softmax(self.model(x).logits[0], dim=-1).numpy(), len(piece) / SR))
         return np.concatenate(parts) if parts else np.zeros((0, len(VOCAB)), np.float32)
 
 

@@ -242,8 +242,8 @@ def clip(tmp_path, monkeypatch):
     manifest.write_text(json.dumps({"path": "data/speech/a.wav", "text": "Êsei", "vi": "Cơm", "start": 1, "end": 2,
                                     "source": "https://y", "video_id": "v", "score": -0.2}), encoding="utf-8")
     with SessionLocal() as db:
-        assert clips.import_manifest(db, manifest) == {"imported": 1, "skipped": 0}
-        assert clips.import_manifest(db, manifest) == {"imported": 0, "skipped": 1}
+        assert clips.import_manifest(db, manifest) ["imported"] == 1
+        assert clips.import_manifest(db, manifest) == {"imported": 0, "updated": 1, "removed": 0, "kept_reviewed": 0}
         db.commit()
         return str(db.scalar(select(AudioClip.id)))
 
@@ -347,3 +347,20 @@ def test_slide_pairs_become_pending_suggestions_once(client, tmp_path):
         assert suggestions.import_pairs(db, path) == {"imported": 1, "skipped": 3}
         assert suggestions.import_pairs(db, path)["imported"] == 0
         db.rollback()
+
+
+def test_recut_replaces_pending_clips_but_never_reviewed_ones(client, tmp_path):
+    def manifest(*rows):
+        path = tmp_path / "m.jsonl"
+        path.write_text(chr(10).join(json.dumps({"path": p, "text": "Êsei", "start": 0, "end": end, "video_id": "v"}) for p, end in rows),
+                        encoding="utf-8")
+        return path
+    with SessionLocal() as db:
+        clips.import_manifest(db, manifest(("a.wav", 1), ("b.wav", 1), ("c.wav", 1)))
+        for path, status in (("a.wav", "approved"), ("b.wav", "rejected")):
+            db.scalar(select(AudioClip).where(AudioClip.path == path)).status = status
+        db.flush()
+        report = clips.import_manifest(db, manifest(("b.wav", 9), ("d.wav", 2)))
+        assert report == {"imported": 1, "updated": 0, "removed": 1, "kept_reviewed": 1}
+        assert {(c.path, c.status, c.end_s) for c in db.scalars(select(AudioClip))} == {
+            ("a.wav", "approved", 1), ("b.wav", "rejected", 1), ("d.wav", "pending", 2)}

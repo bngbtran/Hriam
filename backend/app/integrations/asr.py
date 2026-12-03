@@ -99,7 +99,7 @@ class AsrAdapter:
         phrases = self.phrases(db)
         with self._lock:
             self._load()
-            logp = self._listener.logp(audio)
+            logp = self._listener.logp(ede_ctc.with_silence(audio))
         ranked = ede_ctc.rank(logp, [p for p, *_ in phrases], top)
         return {"heard": ede_ctc.greedy(logp),
                 "candidates": [dict(zip(("text", "vi", "reviewed"), phrases[i])) | {"confidence": c} for i, c in ranked]}

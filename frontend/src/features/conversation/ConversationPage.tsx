@@ -31,6 +31,7 @@ interface LiveTurn {
   model_version?: string;
 }
 
+const RETRY_MS = [1000, 2000, 4000, 8000, 15000];
 const WHO: Record<Lang, string> = { ede: "Người nói tiếng Ê Đê", vi: "Người nói tiếng Kinh" };
 
 function getWsUrl(roomId: string, token: string): string {
@@ -63,9 +64,7 @@ export function ConversationPage() {
   // State cho chế độ 2 thiết bị
   const navigate = useNavigate();
   const [joinCode, setJoinCode] = useState("");
-  const [endpointing, setEndpointing] = useState<"push_to_talk" | "auto_pause">("push_to_talk");
   const [saveTranscript, setSaveTranscript] = useState(false);
-  const [silenceThreshold, setSilenceThreshold] = useState(1500);
 
   const translate = useMutation({
     mutationFn: (t: Turn) =>
@@ -82,8 +81,7 @@ export function ConversationPage() {
     mutationFn: () =>
       api.post<ConversationRoom>("/conversations/rooms", {
         mode: "two_devices",
-        endpointing_mode: endpointing,
-        silence_threshold_ms: silenceThreshold,
+        endpointing_mode: "push_to_talk",
         save_transcript: saveTranscript,
       }),
     onSuccess: (room) => {
@@ -253,31 +251,6 @@ export function ConversationPage() {
               Tạo phòng kết nối thời gian thực qua WebSocket, hỗ trợ phụ đề trực tiếp hai chiều.
             </p>
             <div className="form mt">
-              <label htmlFor="ep_mode">Chế độ ngắt câu (Endpointing)</label>
-              <select
-                id="ep_mode"
-                value={endpointing}
-                onChange={(e) => setEndpointing(e.target.value as any)}
-              >
-                <option value="push_to_talk">Nhấn giữ để nói (Push-to-Talk) - Đề xuất</option>
-                <option value="auto_pause">Tự động nhận diện khoảng lặng (Auto-pause VAD)</option>
-              </select>
-
-              {endpointing === "auto_pause" && (
-                <div>
-                  <label htmlFor="sil_th">Ngưỡng ngắt câu ({silenceThreshold / 1000}s)</label>
-                  <input
-                    id="sil_th"
-                    type="range"
-                    min={1000}
-                    max={2500}
-                    step={100}
-                    value={silenceThreshold}
-                    onChange={(e) => setSilenceThreshold(Number(e.target.value))}
-                  />
-                </div>
-              )}
-
               <label className="check mt">
                 <input
                   type="checkbox"
@@ -325,6 +298,8 @@ export function RoomPage() {
   // WebSocket state
   const [wsConnected, setWsConnected] = useState(false);
   const [people, setPeople] = useState(1);
+  const [retries, setRetries] = useState(0); // số lần nối lại liên tiếp chưa thành công
+  const retryTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [liveTurns, setLiveTurns] = useState<LiveTurn[]>([]);
   const [peerTyping, setPeerTyping] = useState<string | null>(null);
 
@@ -359,6 +334,20 @@ export function RoomPage() {
     turnsEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [liveTurns]);
 
+  // Rớt mạng: xin vé mới (vé cũ hết hạn sau 5 phút) rồi nối lại, chờ lâu dần. Hết lượt thì hiện nút để tự bấm
+  const { mutate: join } = joinMutation;
+  const reconnect = useCallback((attempt: number) => {
+    clearTimeout(retryTimer.current);
+    setRetries(attempt);
+    if (attempt > RETRY_MS.length) return;
+    retryTimer.current = setTimeout(() => join(undefined, {
+      onError: (e) => reconnect(e instanceof ApiError && e.status === 404 ? RETRY_MS.length + 1 : attempt + 1), // 404: phòng đã kết thúc
+    }), RETRY_MS[attempt - 1]);
+  }, [join]);
+  const retriesRef = useRef(0);
+  retriesRef.current = retries;
+  useEffect(() => () => clearTimeout(retryTimer.current), []);
+
   // Kết nối WebSocket khi có ticket
   useEffect(() => {
     if (!ticket || !roomQuery.data?.id) return;
@@ -366,9 +355,11 @@ export function RoomPage() {
     const wsUrl = getWsUrl(roomQuery.data.id, ticket);
     const ws = new WebSocket(wsUrl);
     wsRef.current = ws;
+    let left = false; // tự rời phòng hoặc đã thay bằng kết nối mới: không nối lại
 
     ws.onopen = () => {
       setWsConnected(true);
+      setRetries(0);
     };
 
     ws.onmessage = (event) => {
@@ -427,16 +418,18 @@ export function RoomPage() {
     };
 
     ws.onclose = () => {
+      if (left) return;
       setWsConnected(false);
+      setPeerTyping(null);
+      reconnect(retriesRef.current + 1);
     };
 
     return () => {
-      if (ws.readyState === WebSocket.OPEN) {
-        ws.send(JSON.stringify({ type: "room.leave" }));
-        ws.close();
-      }
+      left = true;
+      if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "room.leave" }));
+      ws.close();
     };
-  }, [ticket, roomQuery.data?.id]);
+  }, [ticket, roomQuery.data?.id, reconnect]);
 
   // Gửi một lượt nói qua WebSocket
   const sendText = useCallback((value: string) => {
@@ -599,15 +592,20 @@ export function RoomPage() {
             </span>
             <button
               className="btn ghost small danger"
-              onClick={() => {
-                wsRef.current?.close();
-                navigate("/conversation");
-              }}
+              onClick={() => navigate("/conversation")}
             >
               Rời phòng
             </button>
           </div>
         </div>
+
+        {retries > 0 && (
+          <p className="small mt" role="status">
+            {retries <= RETRY_MS.length ? <><span className="spin" /> Mất kết nối, đang nối lại… Câu chưa gửi vẫn còn trong ô nhập.</> : (
+              <>Không nối lại được phòng. <button type="button" className="btn small" onClick={() => reconnect(1)}>Thử lại</button></>
+            )}
+          </p>
+        )}
 
         {peerTyping && (
           <p className="muted small mt" style={{ fontStyle: "italic" }}>

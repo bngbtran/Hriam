@@ -79,3 +79,13 @@ def test_vietnamese_is_taken_from_the_engine_that_reads_it_well():
     slide = "Ya bruă knuă ih mă? Bạn làm công việc gì? Kâo adôk nao sang hră"
     assert speech_spot.better_vietnamese("Bn làm công vic gì?", slide) == "Bạn làm công việc gì?"
     assert speech_spot.better_vietnamese("Mưa đá", slide) == "Mưa đá"
+
+
+def test_frame_index_stays_on_the_clock():
+    """Mô hình trả 999 khung cho 20 giây: khung phải được bù ở cuối từng đoạn, không dồn về cuối video."""
+    seconds = 50.0
+    saved = np.concatenate([np.full((999, 2), k) for k in (0, 1)] + [np.full((499, 2), 2)])
+    fixed = c.restore_time(saved, seconds)
+    assert [fixed[int(t / c.FRAME), 0] for t in (19.9, 20.0, 39.9, 40.0)] == [0, 1, 1, 2]
+    assert len(c.restore_time(fixed, seconds)) == len(fixed)  # chạy lại không bù thêm lần nữa
+    assert len(c.full_length(np.zeros((999, 2)), 20.0)) == 1000

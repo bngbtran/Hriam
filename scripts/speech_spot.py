@@ -108,7 +108,8 @@ def build(args) -> None:
         if not rows or not path.exists():
             print(f"{vid}: thiếu slides_raw.jsonl hoặc emissions.npy, bỏ qua")
             continue
-        emissions = np.load(path).astype(np.float32)
+        seconds = sf.info(sd.INTERIM / vid / "audio16k.wav").duration
+        emissions = ede_ctc.restore_time(np.load(path).astype(np.float32), seconds)
         pool = sorted(k for v, keys in own.items() if v != vid for k in keys if k not in own[vid])
         for slide in rows:
             phrases = slide_phrases(slide)

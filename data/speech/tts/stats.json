@@ -1,6 +1,6 @@
 {
- "clips": 349,
- "minutes": 7.4,
+ "clips": 350,
+ "minutes": 7.6,
  "unique_phrases": 104,
  "videos": 11,
  "max_fdr": 0.05,
@@ -10,22 +10,22 @@
    "threshold": -0.79,
    "estimated_fdr": 0.05,
    "kept": 94,
-   "found": 1327
+   "found": 1335
   },
   {
    "chars": "9-14",
    "threshold": -2.0,
-   "estimated_fdr": 0.041,
-   "kept": 210,
-   "found": 549
+   "estimated_fdr": 0.043,
+   "kept": 211,
+   "found": 554
   },
   {
    "chars": "15-999",
    "threshold": -2.0,
-   "estimated_fdr": 0.0,
+   "estimated_fdr": 0.005,
    "kept": 70,
-   "found": 164
+   "found": 167
   }
  ],
- "decoys_found": 3127
+ "decoys_found": 3145
 }
