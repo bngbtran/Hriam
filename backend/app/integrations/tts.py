@@ -15,6 +15,7 @@ from collections import OrderedDict
 from dataclasses import dataclass
 
 from ..core.config import ROOT, settings
+from .loading import LOAD_LOCK
 
 sys.path.insert(0, str(ROOT / "scripts"))
 import ede_tts  # noqa: E402
@@ -65,7 +66,8 @@ class TtsAdapter:
                 self._cache.move_to_end(text)
                 return self._cache[text]
             if self._speaker is None:
-                self._speaker = ede_tts.NativeSpeaker(model_path(), settings.tts_rate)
+                with LOAD_LOCK:
+                    self._speaker = ede_tts.NativeSpeaker(model_path(), settings.tts_rate)
             audio = self._speaker.say(text)
             buf = io.BytesIO()
             sf.write(buf, np.clip(audio, -1, 1), self._speaker.sampling_rate, format="WAV", subtype="PCM_16")

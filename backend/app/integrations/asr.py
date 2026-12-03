@@ -18,6 +18,7 @@ from ..core.errors import AppError
 from ..models import AudioClip
 from ..services import clips
 from ..services.lexicon import term_index
+from .loading import LOAD_LOCK
 
 sys.path.insert(0, str(ROOT / "scripts"))
 import ede_ctc  # noqa: E402
@@ -87,12 +88,17 @@ class AsrAdapter:
             audio = np.interp(np.linspace(0, len(audio) - 1, n), np.arange(len(audio)), audio).astype(np.float32)
         return audio
 
+    def _load(self) -> None:
+        """Gọi khi đang giữ self._lock."""
+        if self._listener is None:
+            with LOAD_LOCK:
+                self._listener = ede_ctc.Listener()
+
     def recognize(self, db: Session, data: bytes, top: int = 5) -> dict:
         audio = self.decode(data)
         phrases = self.phrases(db)
         with self._lock:
-            if self._listener is None:
-                self._listener = ede_ctc.Listener()
+            self._load()
             logp = self._listener.logp(audio)
         ranked = ede_ctc.rank(logp, [p for p, *_ in phrases], top)
         return {"heard": ede_ctc.greedy(logp),
@@ -107,6 +113,6 @@ def init() -> None:
     if settings.asr_enabled and settings.asr_preload:
         try:
             with asr._lock:
-                asr._listener = asr._listener or ede_ctc.Listener()
+                asr._load()
         except Exception:
             logging.getLogger("hriam.asr").exception("Không nạp được mô hình nghe")
