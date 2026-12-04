@@ -11,7 +11,8 @@ Nguồn (xem docs/data_sources.csv):
   - Wiktionary tiếng Việt: câu ví dụ trong các mục từ tiếng Ê Đê.
 
 Mỗi câu được chuẩn hoá dấu, kiểm tra bảng chữ, bỏ câu trùng với data/dataset và bỏ câu nằm trong 200 câu kiểm tra.
-Mọi câu ra đều ở trạng thái cho_duyet; chưa script nào đưa file này vào train.
+Câu ra ở trạng thái cho_duyet, riêng YPHIC là bo vì chấm mẫu không đạt. Chưa script nào đưa file này vào train.
+Mẫu 100 cặp đã được chấm: chạy lại với --force sẽ xoá phần chấm, nên sao lưu mau_100_cau.tsv trước.
 """
 from __future__ import annotations
 
@@ -42,7 +43,7 @@ TABLES = [
     ("nirv_giao_trinh.tsv", "NIRVLab/rhade-vietnamese-mt", "CC BY-NC 4.0", "vua"),
     ("ededic.tsv", "ededic: ví dụ trong từ điển", NOT_ASKED, "cao"),
 ]
-PENDING = "cho_duyet"
+PENDING, REJECTED = "cho_duyet", "bo"
 YPHIC = "YPHIC/rhade_ttt_model_v01"
 YPHIC_REVISION = "2812e6b0e5ac2e9e4ee33825d395ce23ce384e2a"
 WIKTIONARY = "https://vi.wiktionary.org/w"
@@ -109,7 +110,8 @@ def from_yphic() -> list[dict]:
     keep = {int(line) for line in read_sentences(FOLDER / "yphic_giu.txt")}
     # nguồn này viết lẫn "buôn" và "ƀuôn" (làng); dữ liệu của mình gần như luôn viết "ƀuôn"
     return [{"ede": re.sub(r"\bbuôn\b", "ƀuôn", normalize_ede(r["rhade"])), "vi": r["vietnamese"], "nguon": YPHIC,
-             "vi_tri": f"id {r['id']}", "giay_phep": "OpenRAIL++", "tin_cay": "thap"}
+             "vi_tri": f"id {r['id']}", "giay_phep": "OpenRAIL++", "tin_cay": "thap",
+             "trang_thai": REJECTED}  # chấm 50 câu thì 8 câu sai, xem mau_yphic_50_cau.tsv
             for r in reply.json() if r["id"] in keep]
 
 
@@ -145,7 +147,8 @@ def select(rows: Iterable[dict], known: set[str], held_out: set[str]) -> tuple[l
             dropped["nằm trong 200 câu kiểm tra"] += 1
         else:
             seen.add(key)
-            kept.append({**row, "ma": f"SN{len(kept) + 1:05}", "ede": ede, "vi": vi, "trang_thai": PENDING})
+            kept.append({**row, "ma": f"SN{len(kept) + 1:05}", "ede": ede, "vi": vi,
+                         "trang_thai": row.get("trang_thai", PENDING)})
     return kept, dropped
 
 
@@ -164,7 +167,8 @@ def write_tsv(path: Path, fields: list[str], rows: list[dict]) -> None:
 
 
 def reviewed() -> bool:
-    return any(r["trang_thai"] != PENDING for r in read_tsv(OUTPUT)) or any(r["dung_sai"] for r in read_tsv(SAMPLE))
+    changed = any(r["trang_thai"] != (REJECTED if r["nguon"] == YPHIC else PENDING) for r in read_tsv(OUTPUT))
+    return changed or any(r["dung_sai"] for r in read_tsv(SAMPLE))
 
 
 def main() -> None:

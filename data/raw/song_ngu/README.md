@@ -2,7 +2,9 @@
 
 Các cặp câu lấy từ nguồn ghi trong [docs/data_sources.csv](../../../docs/data_sources.csv). **Chưa câu nào được người bản ngữ duyệt, nên chưa dùng để train.** Không script train nào đọc thư mục này.
 
-## Hiện có 9.510 cặp, mục tiêu là 2.000
+## Hiện có 9.151 cặp dùng được, mục tiêu là 2.000
+
+File có 9.510 dòng, trong đó 359 dòng YPHIC đã bị loại (`trang_thai` là `bo`).
 
 | Nguồn | Số cặp | Giấy phép | Độ tin cậy (`tin_cay`) |
 |---|---|---|---|
@@ -13,9 +15,9 @@ Các cặp câu lấy từ nguồn ghi trong [docs/data_sources.csv](../../../do
 | Bài học trên ededic.thaiphong.net | 22 | Chưa xin phép | Cao: câu nói hằng ngày |
 | NIRVLab/rhade-vietnamese-mt, phần giáo trình cũ | 240 | CC BY-NC 4.0 | Vừa: hội thoại thật nhưng chính tả cũ (`sonăk`, `sorăng`, "Radê") |
 | Câu ví dụ trong Wiktionary tiếng Việt | 23 | CC BY-SA 4.0 | Vừa: do người đóng góp viết |
-| YPHIC/rhade_ttt_model_v01 (Hugging Face) | 359 | OpenRAIL++ | Thấp: nhiều câu ghép theo mẫu, có vẻ do máy tạo |
+| YPHIC/rhade_ttt_model_v01 (Hugging Face) | 359, đã loại | OpenRAIL++ | Thấp: nhiều câu ghép theo mẫu, có vẻ do máy tạo |
 
-Trong đó 8.066 cặp có từ 4 từ Ê Đê trở lên. Nhóm quyết định dùng cả nguồn chưa xin phép, trong phạm vi môn học; cột `giay_phep` ghi rõ từng dòng để sau này lọc ra được.
+Trong 9.151 cặp có 7.708 cặp có từ 4 từ Ê Đê trở lên. Nhóm quyết định dùng cả nguồn chưa xin phép, trong phạm vi môn học; cột `giay_phep` ghi rõ từng dòng để sau này lọc ra được.
 
 Muốn có thêm sử thi, nên mượn các tập sử thi Êđê trong *Kho tàng sử thi Tây Nguyên* rồi scan: chưa tìm thấy bản song ngữ toàn văn tải được.
 
@@ -24,18 +26,33 @@ Muốn có thêm sử thi, nên mượn các tập sử thi Êđê trong *Kho t�
 | File | Nội dung |
 |---|---|
 | `song_ngu.tsv` | Kết quả: `ma`, `ede`, `vi`, `nguon`, `vi_tri` (link kèm giây, hoặc mã dòng), `giay_phep`, `tin_cay`, `trang_thai` |
-| `mau_100_cau.tsv` | 100 cặp lấy ngẫu nhiên để người bản ngữ chấm |
+| `mau_100_cau.tsv` | 100 cặp lấy ngẫu nhiên, kèm kết quả chấm |
+| `mau_yphic_50_cau.tsv` | 50 cặp YPHIC chấm riêng |
 | `ama_sakin_chep_tay.tsv` | Chữ trên slide, đọc bằng mắt từ hình trong video; có mã video và giây |
 | `su_thi.tsv`, `tuc_ngu.tsv` | Sử thi và tục ngữ kèm số trang |
 | `ededic.tsv`, `ededic_bai_hoc.tsv` | Ví dụ trong từ điển (kèm mục từ) và câu trong bài học. `ededic.tsv` gồm cả câu đã có trong dữ liệu cũ |
 | `nirv_giao_trinh.tsv` | Câu giáo trình cũ chọn từ NIRVLab, kèm số dòng trong bộ gốc |
 | `yphic_giu.txt` | Mã các dòng YPHIC được giữ |
 
-Tạo lại `song_ngu.tsv` và `mau_100_cau.tsv`: `python scripts/collect_bilingual.py`. Khi đã có người duyệt, script dừng lại để không ghi đè. Thu lại `ededic.tsv`: `python scripts/collect_ededic.py`, mất khoảng 2–3 giờ.
+Tạo lại `song_ngu.tsv` và `mau_100_cau.tsv`: `python scripts/collect_bilingual.py`. Mẫu đã được chấm nên script dừng lại để không ghi đè; muốn chạy thì sao lưu `mau_100_cau.tsv` rồi thêm `--force`. Thu lại `ededic.tsv`: `python scripts/collect_ededic.py`, mất khoảng 2–3 giờ.
 
-## Cách duyệt
+## Kết quả chấm mẫu
 
-1. Người bản ngữ đọc `mau_100_cau.tsv`, ghi `dung` hoặc `sai` vào cột `dung_sai`, và ghi tên vào `nguoi_doc`. Quá 5 câu sai là chưa đạt. Nên chấm riêng phần YPHIC, vì phần này dễ sai nhất.
+Máy chấm, **không phải người bản ngữ**: Claude đọc từng cặp, đối chiếu từ điển đã duyệt, các câu khác trong kho và bản dịch của mô hình `ede2vi`. Cách này bắt được từ dùng sai nghĩa, nhưng không đánh giá được câu có tự nhiên hay không.
+
+| Mẫu | Đúng | Sai | Chưa rõ |
+|---|---|---|---|
+| `mau_100_cau.tsv`: 100 cặp ngẫu nhiên từ mọi nguồn | 87 | 2 | 11 |
+| `mau_yphic_50_cau.tsv`: 50 cặp YPHIC | 38 | 8 | 4 |
+
+- "Chưa rõ" là câu có từ không tìm được bằng chứng ở nơi khác, hoặc nghĩa không khớp hẳn với từ điển. Lý do ghi ở cột `ghi_chu`.
+- Mẫu 100 cặp có 2 câu chắc chắn sai, dưới mức 5. Nếu hơn 3 trong 11 câu chưa rõ cũng sai thì mẫu không đạt, nên cần người bản ngữ xem 11 câu này trước.
+- YPHIC sai 16% nên cả 359 cặp chuyển sang trạng thái `bo`.
+- Câu sai trong từ điển ededic là lỗi gõ tiếng Việt ("dâng" thay vì "dần"), đã sửa cùng hai lỗi gõ khác.
+
+## Cách duyệt tiếp
+
+1. Người bản ngữ xem các dòng `chua_ro` và `sai` trước, sửa cột `dung_sai` và ghi tên mình vào `nguoi_doc`.
 2. Trong `song_ngu.tsv`, đổi `trang_thai` từ `cho_duyet` thành `da_duyet` hoặc `bo`. Sửa thẳng câu nếu cần.
 
 ## Đã xử lý thế nào

@@ -31,6 +31,8 @@ OUTPUT = FOLDER / "ededic.tsv"
 LIMIT, MAX_PREFIX = 50, 14
 MIN_WORDS = 3  # ngắn hơn là cụm từ, đã có nhiều trong từ điển
 VULGAR = re.compile(r"\b(?:đĩ|hãm hiếp|hiếp đàn bà)\b", re.I)
+# lỗi gõ tiếng Việt của trang, gặp khi đọc mẫu
+TYPOS = {"Mua dâng từng thứ": "Mua dần từng thứ", "nhát trí": "nhất trí", "viễn vông": "viển vông"}
 LETTERS = "abcdeghijklmnoprstuwy'"
 VIETNAMESE_TONE = re.compile("[̣̀́̃̉]")
 
@@ -65,6 +67,8 @@ def examples(entries: list[dict]) -> list[dict]:
                 if is_vietnamese(ede) and not is_vietnamese(vi):
                     ede, vi = vi, ede
                 ede, vi = normalize_ede(ede).lstrip(" :;,.-"), clean(vi).lstrip(" :;,.-")
+                for wrong, right in TYPOS.items():
+                    vi = vi.replace(wrong, right)
                 key = ede_key(ede)
                 if (len(key.split()) >= MIN_WORDS and len(vi.split()) >= 2 and is_valid_ede(ede) and not is_vietnamese(ede)
                         and not re.search(r"[()+/=…]|\.\.", ede + vi) and not VULGAR.search(vi)):

@@ -60,6 +60,14 @@ def test_sample_comes_from_the_pairs():
     sample = cb.read_tsv(cb.SAMPLE)
     assert len(sample) == 100
     assert {r["ma"] for r in sample} <= {r["ma"] for r in ROWS}
+    assert {r["dung_sai"] for r in sample} <= {"dung", "sai", "chua_ro"}
+    assert sum(r["dung_sai"] == "sai" for r in sample) <= 5
+    assert all(r["nguoi_doc"] for r in sample)
+
+
+def test_rejected_source_is_marked():
+    assert {r["nguon"] for r in ROWS if r["trang_thai"] == cb.REJECTED} == {cb.YPHIC}
+    assert sum(r["trang_thai"] != cb.REJECTED for r in ROWS) >= 2000
 
 
 def test_rerun_refuses_to_overwrite_reviewed_rows(tmp_path, monkeypatch):
