@@ -26,7 +26,7 @@ export function DictionaryPage() {
   return (
     <div className="wrap page">
       <PageHead eyebrow="Từ điển" title="Từ điển Ê Đê – tiếng Kinh">
-        Tra theo từ Ê Đê hoặc theo nghĩa tiếng Kinh. Nghĩa “Chưa xác minh” lấy từ từ điển nguồn, chờ chuyên gia ngôn ngữ rà soát.
+        Tra theo từ Ê Đê hoặc theo nghĩa tiếng Kinh. Nghĩa “Đã duyệt” do nhóm dự án duyệt từ từ điển nguồn hoặc do chuyên gia ngôn ngữ xác minh.
       </PageHead>
       <div className="search-row">
         <div className="search">

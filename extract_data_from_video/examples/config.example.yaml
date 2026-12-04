@@ -1,0 +1,101 @@
+app:
+  name: "ede-video-dataset-builder"
+  api_host: "127.0.0.1"
+  api_port: 8765
+  telemetry_enabled: false
+  runtime_network_enabled: false
+
+project:
+  input_dir: "Input"
+  workspace_dir: "Workspace"
+  review_dir: "Review"
+  dataset_dir: "Dataset"
+  database_path: "data/project.sqlite3"
+  models_dir: "models"
+
+scanner:
+  extensions: [".mp4", ".mkv", ".mov", ".webm", ".avi", ".m4v"]
+  sha256_enabled: true
+  recursive: true
+  follow_symlinks: false
+
+video:
+  ffmpeg_binary: "ffmpeg"
+  ffprobe_binary: "ffprobe"
+  scene_detector: "pyscenedetect"
+  sample_after_transition_seconds: 0.7
+  long_scene_sample_interval_seconds: 3.0
+  visual_dedup_threshold: 0.94
+  ocr_dedup_threshold: 0.92
+
+ocr:
+  provider: "paddleocr"
+  model_name: "PP-OCRv6"
+  script_family_hint: "latin"
+  preprocess_presets: ["original", "contrast_resize"]
+  min_confidence_for_auto_layout: 0.80
+  preserve_raw_text: true
+  auto_correct_text: false
+  auto_translate: false
+
+layout:
+  supported_classes:
+    - "SINGLE_BILINGUAL_ITEM"
+    - "MULTI_ROW_BILINGUAL"
+    - "BILINGUAL_SENTENCE_OR_PARAGRAPH"
+    - "SUBTITLE_OR_CAPTION"
+    - "TEXT_ONLY_UNCLEAR_LANGUAGE"
+    - "NO_RELEVANT_TEXT"
+    - "UNKNOWN_LAYOUT"
+  auto_approve_pairing: false
+
+audio:
+  master_format: "wav"
+  master_codec: "pcm_s24le"
+  preserve_source_channels: true
+  vad_derivative_sample_rate: 16000
+  vad_derivative_channels: 1
+  crop_format: "wav"
+  crop_codec: "pcm_s24le"
+
+vad:
+  provider: "silero"
+  threshold: 0.50
+  min_speech_duration_ms: 180
+  min_silence_duration_ms: 280
+  speech_pad_ms: 120
+  # Thresholds are starting presets only; tune on the benchmark corpus.
+  pause_merge_gap_ms: 450
+
+alignment:
+  enabled: true
+  asr_enabled: false
+  forced_alignment_enabled: false
+  auto_link_enabled: true
+  auto_approve_enabled: false
+  low_confidence_action: "leave_unlinked"
+  default_continuous_read_level: "sentence"
+
+cleaning:
+  enabled: true
+  default_preset: "speech_clean_v1"
+  denoise_provider: "ffmpeg"
+  highpass_hz: null
+  loudness_normalization: false
+  peak_limit_dbfs: -1.0
+  preserve_original: true
+
+review:
+  autosave: true
+  keyboard_shortcuts_enabled: true
+  default_loop_selection: true
+  require_text_review_before_approve: true
+  require_boundary_review_before_approve: true
+
+export:
+  default_status: "APPROVED"
+  formats: ["jsonl", "csv", "xlsx"]
+  include_original: true
+  include_cleaned: true
+  include_synthetic: false
+  write_checksums: true

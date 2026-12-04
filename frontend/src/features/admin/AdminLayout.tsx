@@ -4,6 +4,8 @@ import { useAuth } from "../../lib/auth";
 // Hiển thị theo quyền chỉ để tiện; backend vẫn kiểm tra quyền ở mọi endpoint.
 export const ADMIN_SECTIONS = [
   ["moderation", "Kiểm duyệt", "moderation.review", "Hàng chờ người duyệt, báo cáo, quyết định và strike"],
+  ["native-review", "Duyệt bản ngữ", "lexicon.review", "Giọng nói, từ đồng nghĩa và câu hỏi trợ lý chuyển tới"],
+  ["imports", "Trích từ file", "lexicon.review", "Tải video bài giảng lên, lấy cặp chữ và đoạn đọc để duyệt"],
   ["contributions", "Đóng góp", "lexicon.review", "Duyệt từ, nghĩa, cụm, cặp câu vào Master Lexicon"],
   ["lexical-candidates", "Ứng viên AI", "lexicon.candidate_review", "Từ/nghĩa/cụm do hệ thống phát hiện"],
   ["appeals", "Khiếu nại", "appeal.review", "Xem xét khiếu nại, đảo strike"],

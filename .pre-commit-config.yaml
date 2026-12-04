@@ -1,0 +1,18 @@
+# Cài: pip install pre-commit && pre-commit install
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-added-large-files
+        args: [--maxkb=2000]
+        exclude: ^(data/|monhoc/)
+      - id: check-yaml
+      - id: detect-private-key
+  - repo: local
+    hooks:
+      - id: ruff
+        name: ruff
+        entry: ruff check
+        language: python
+        additional_dependencies: [ruff==0.17.6]
+        types: [python]

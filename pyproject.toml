@@ -1,0 +1,18 @@
+[tool.ruff]
+line-length = 130
+target-version = "py311"
+extend-exclude = ["data", "frontend", "notebooks", "backend/migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "UP", "B"]
+ignore = [
+  "B008", # FastAPI: Depends(...) trong tham số mặc định
+  "B905", # zip không strict: nhiều chỗ cố ý ghép lệch độ dài
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Script dựng từ điển và train đã chạy xong, giữ nguyên để không làm lệch kết quả.
+"scripts/{build_ac,build_dataset,parse_ac,realign,split_dict,train,validate_ac}.py" = ["E501", "E702", "E741", "F841", "B007"]
+"backend/app/tests/test_core.py" = ["E402", "E501", "E731", "F841"]
+"backend/app/services/{translation,agent,guardrails}.py" = ["E501"]
+"backend/app/tests/test_assistant_and_review.py" = ["E501"]

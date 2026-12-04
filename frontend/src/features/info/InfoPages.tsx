@@ -17,8 +17,8 @@ export function AboutPage() {
         <li>Bài đăng công khai không mặc nhiên trở thành dữ liệu huấn luyện.</li>
       </ul>
       <h2>Dữ liệu hiện có</h2>
-      <p>Từ điển được số hoá từ cuốn Từ điển Êđê – Việt (bản scan, thiếu trang sách 146–147). Các nghĩa đang ở trạng thái
-        “Chưa xác minh” cho tới khi chuyên gia rà soát, và quyền sử dụng sách đang chờ xin phép. Mô hình dịch là NLLB-200 tinh chỉnh,
+      <p>Từ điển được số hoá từ cuốn Từ điển Êđê – Việt (bản scan, thiếu trang sách 146–147). Các nghĩa do nhóm dự án
+        duyệt, chưa qua chuyên gia ngôn ngữ, và quyền sử dụng sách đang chờ xin phép. Mô hình dịch là NLLB-200 tinh chỉnh,
         giấy phép phi thương mại.</p>
       <p><Link to="/contribute">Đóng góp</Link> · <Link to="/community">Cộng đồng</Link></p>
     </div>
@@ -54,9 +54,12 @@ export function PrivacyPage() {
         <li><b>Tách mục đích:</b> công bố, nghiên cứu, huấn luyện mô hình là các lựa chọn riêng; không mục nào được suy ra từ mục khác.</li>
         <li><b>Số điện thoại:</b> không lưu dạng rõ; chỉ lưu mã HMAC có khoá để ngăn đăng ký lại sau khi tài khoản bị khoá.</li>
         <li><b>Lịch sử dịch:</b> mặc định không lưu; bạn bật/tắt và xoá trong Hồ sơ.</li>
-        <li><b>Hội thoại:</b> không lưu âm thanh hay nội dung hội thoại.</li>
+        <li><b>Hội thoại:</b> không lưu âm thanh. Nội dung chỉ được lưu khi người tạo phòng bật “lưu biên bản”.</li>
+        <li><b>Giọng nói:</b> tiếng Ê Đê được nhận dạng trên máy chủ dự án rồi bỏ đi; tiếng Kinh do trình duyệt nhận dạng (Chrome gửi âm thanh tới Google).</li>
+        <li><b>Trợ lý:</b> câu hỏi, câu trả lời và đánh giá được lưu để cải thiện. Khi bật mô hình ngôn ngữ bên ngoài, câu hỏi được gửi tới
+          dịch vụ đó sau khi che số điện thoại và email.</li>
         <li><b>Đóng góp bị từ chối:</b> nội dung bị xoá, chỉ giữ thông tin kiểm toán tối thiểu (mã, thời gian, mã lý do).</li>
-        <li><b>Dịch máy:</b> chạy trên máy chủ của dự án, không gửi văn bản tới bên thứ ba.</li>
+        <li><b>Dịch máy:</b> mô hình của dự án chạy trên máy chủ dự án. Khi dùng Gemini, văn bản được gửi tới Google; mỗi bản dịch đều ghi rõ bộ dịch đã dùng.</li>
       </ul>
       <p className="muted small">Chính sách này là mô tả kỹ thuật/sản phẩm, chưa qua rà soát pháp lý.</p>
     </div>

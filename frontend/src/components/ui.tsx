@@ -3,8 +3,9 @@ import { Link, Navigate, useLocation } from "react-router-dom";
 import { errorText } from "../lib/api";
 import { useAuth } from "../lib/auth";
 
+// SQLite bỏ mất múi giờ; máy chủ luôn lưu giờ UTC nên thiếu thì thêm Z, không thì lệch 7 tiếng
 export const fmtDate = (s?: string | null) =>
-  s ? new Date(s).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" }) : "—";
+  s ? new Date(/T.*(Z|[+-]\d\d:\d\d)$/.test(s) || !s.includes("T") ? s : `${s}Z`).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" }) : "—";
 
 export function Spinner({ label = "Đang tải…" }: { label?: string }) {
   return <p className="muted" role="status"><span className="spin" aria-hidden /> {label}</p>;
@@ -26,9 +27,11 @@ export function Empty({ children, motif = "qua-tram" }: { children: ReactNode; m
 const STATUS: Record<string, [string, string]> = {
   // Trạng thái bản dịch (docs/07 §3)
   verified_memory: ["Đã xác minh", "ok"], expert_verified: ["Chuyên gia xác minh", "ok"],
+  dictionary_approved: ["Từ điển đã duyệt", "ok"],
+  dictionary_example: ["Ví dụ trong từ điển", "info"],
   machine_draft: ["Bản nháp máy dịch", "warn"], needs_review: ["Cần xem lại", "warn"],
   // Nghĩa trong từ điển
-  verified: ["Đã xác minh", "ok"], draft: ["Chưa xác minh", "muted"], deprecated: ["Ngừng dùng", "muted"],
+  verified: ["Đã duyệt", "ok"], draft: ["Chưa xác minh", "muted"], deprecated: ["Ngừng dùng", "muted"],
   // Nội dung cộng đồng
   pending_moderation: ["Đang kiểm tra", "warn"], pending_human_review: ["Chờ người duyệt", "warn"],
   published: ["Đã đăng", "ok"], rejected: ["Bị từ chối", "bad"], removed: ["Đã gỡ", "bad"],
@@ -75,5 +78,9 @@ export function LoginPrompt({ action }: { action: string }) {
 }
 
 export function LoadMore({ hasMore, onClick, loading }: { hasMore: boolean; onClick: () => void; loading?: boolean }) {
-  return hasMore ? <button className="btn ghost" onClick={onClick} disabled={loading}>{loading ? "Đang tải…" : "Xem thêm"}</button> : null;
+  return hasMore ? (
+    <div className="load-more">
+      <button className="btn ghost" onClick={onClick} disabled={loading}>{loading ? "Đang tải…" : "Xem thêm"}</button>
+    </div>
+  ) : null;
 }

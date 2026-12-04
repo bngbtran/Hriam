@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
+import { Pronounce } from "../../components/Pronounce";
 import { Badge, ErrorBox, Spinner, fmtDate } from "../../components/ui";
 import { api } from "../../lib/api";
 import type { EntryDetail } from "../../lib/types";
@@ -18,6 +19,7 @@ export function EntryPage() {
       <article className="card entry">
         <p className="eyebrow dark">{TYPES[e.entry_type] ?? e.entry_type}{e.part_of_speech && ` · ${e.part_of_speech}`}{e.loan_source && ` · gốc ${e.loan_source}`}</p>
         <h1 className="entry-title" lang="rad">{e.canonical_form}</h1>
+        <p className="entry-reading"><Pronounce text={e.canonical_form} /></p>
         {e.forms.length > 0 && <p className="muted">Biến thể: {e.forms.map((f) => f.form_text).join(", ")}</p>}
         <ol className="senses">
           {e.senses.map((s) => (
@@ -28,7 +30,7 @@ export function EntryPage() {
                 <p className="muted small">{[s.part_of_speech, s.semantic_domain, s.usage_register, s.literal_or_figurative].filter(Boolean).join(" · ")}</p>}
               {s.examples.length > 0 && (
                 <ul className="examples">
-                  {s.examples.map((x, i) => <li key={i}><em lang="rad">{x.ede}</em> — {x.vi}</li>)}
+                  {s.examples.map((x, i) => <li key={i}><em lang="rad">{x.ede}</em> <Pronounce text={x.ede} showReading={false} /> — {x.vi}</li>)}
                 </ul>
               )}
             </li>

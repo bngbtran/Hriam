@@ -1,6 +1,7 @@
 import { Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { RequireAuth } from "./components/ui";
+import { AdminImportDetail, AdminImports } from "./features/admin/AdminImports";
 import { AdminLayout } from "./features/admin/AdminLayout";
 import { AdminAppeals } from "./features/admin/AdminAppeals";
 import { AdminAudit } from "./features/admin/AdminAudit";
@@ -22,6 +23,8 @@ import { ConversationPage, RoomPage } from "./features/conversation/Conversation
 import { CulturePage } from "./features/culture/CulturePage";
 import { DictionaryPage } from "./features/dictionary/DictionaryPage";
 import { EntryPage } from "./features/dictionary/EntryPage";
+import { NativeReview } from "./features/admin/NativeReview";
+import { AssistantPage } from "./features/assistant/AssistantPage";
 import { HomePage } from "./features/home/HomePage";
 import { AboutPage, NotFound, PrivacyPage, RulesPage } from "./features/info/InfoPages";
 import { ProfilePage } from "./features/profile/ProfilePage";
@@ -36,6 +39,7 @@ export function App() {
         <Route path="translate" element={<TranslatePage />} />
         <Route path="dictionary" element={<DictionaryPage />} />
         <Route path="dictionary/:entryId" element={<EntryPage />} />
+        <Route path="assistant" element={<AssistantPage />} />
         <Route path="community" element={<FeedPage />} />
         <Route path="community/posts/:postId" element={<PostPage />} />
         <Route path="community/new" element={<RequireAuth perm="forum.post"><NewPostPage /></RequireAuth>} />
@@ -55,6 +59,9 @@ export function App() {
         <Route path="admin" element={<RequireAuth><AdminLayout /></RequireAuth>}>
           <Route index element={<AdminHome />} />
           <Route path="moderation" element={<AdminModeration />} />
+          <Route path="native-review" element={<NativeReview />} />
+          <Route path="imports" element={<AdminImports />} />
+          <Route path="imports/:id" element={<AdminImportDetail />} />
           <Route path="contributions" element={<AdminContributions />} />
           <Route path="lexical-candidates" element={<AdminCandidates />} />
           <Route path="dataset-releases" element={<AdminReleases />} />

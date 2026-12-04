@@ -1,0 +1,111 @@
+{
+ "rad": {
+  "tts": false,
+  "asr": false
+ },
+ "candidates": {
+  "bdq": {
+   "missing_letters": [
+    "ƀ",
+    "č",
+    "ñ"
+   ]
+  },
+  "cmo-script_latin": {
+   "missing_letters": [
+    "č",
+    "ñ",
+    "w"
+   ]
+  },
+  "ace": {
+   "missing_letters": [
+    "ă",
+    "â",
+    "ƀ",
+    "č",
+    "đ",
+    "ĕ",
+    "ê",
+    "ê̆",
+    "ĭ",
+    "ñ",
+    "ŏ",
+    "ô̆",
+    "ơ",
+    "ơ̆",
+    "ŭ",
+    "ư",
+    "ư̆"
+   ]
+  },
+  "vie": {
+   "missing_letters": [
+    "ƀ",
+    "č",
+    "ĕ",
+    "ê̆",
+    "ĭ",
+    "j",
+    "ñ",
+    "ŏ",
+    "ô̆",
+    "ơ̆",
+    "ŭ",
+    "ư̆",
+    "w"
+   ]
+  }
+ },
+ "synth": {
+  "bdq": {
+   "proxy_cer": 0.494,
+   "heard": [
+    "Si anăn ih? -> sekalame",
+    "Kâo êpa êa m'ai -> oepayamnai",
+    "Kâo čiăng huă êsei -> kochanghoaixi",
+    "Hriê ti anei hŏ -> thetialeiha",
+    "Mni lač jăk kơ jih jang -> melaiyakpoyihyan"
+   ]
+  },
+  "cmo-script_latin": {
+   "proxy_cer": 0.602,
+   "heard": [
+    "Si anăn ih? -> chitanani",
+    "Kâo êpa êa m'ai -> toepaakyamai",
+    "Kâo čiăng huă êsei -> pocanghaisai",
+    "Hriê ti anei hŏ -> critaiqaneha",
+    "Mni lač jăk kơ jih jang -> noyolaaciakakoecihcaango"
+   ]
+  },
+  "ace": {
+   "proxy_cer": 0.521,
+   "heard": [
+    "Si anăn ih? -> zehalea",
+    "Kâo êpa êa m'ai -> gopaanggai",
+    "Kâo čiăng huă êsei -> koenggusei",
+    "Hriê ti anei hŏ -> reliale",
+    "Mni lač jăk kơ jih jang -> milanyekjihjan"
+   ]
+  },
+  "vie": {
+   "proxy_cer": 0.701,
+   "heard": [
+    "Si anăn ih? -> chianhungnghi",
+    "Kâo êpa êa m'ai -> roidetodengai",
+    "Kâo čiăng huă êsei -> thoigamhuongay",
+    "Hriê ti anei hŏ -> kitiare",
+    "Mni lač jăk kơ jih jang -> nguilaacodidang"
+   ]
+  },
+  "control_vie": {
+   "proxy_cer": 0.304,
+   "heard": [
+    "xin chào các bạn -> xunchaocacban",
+    "tôi muốn uống nước -> vonvuleu",
+    "bạn tên là gì -> bantenlaigi",
+    "cảm ơn anh chị -> camduonganhchi"
+   ]
+  }
+ }
+}

@@ -1,0 +1,104 @@
+{
+  "test": {
+    "test_bible": {
+      "bleu": 28.91,
+      "chrf": 49.96,
+      "n": 665,
+      "seconds": 318
+    },
+    "test_dict": {
+      "bleu": 6.97,
+      "chrf": 22.54,
+      "n": 297,
+      "seconds": 16
+    }
+  },
+  "before_training_dev": {
+    "dev_bible": {
+      "bleu": 1.75,
+      "chrf": 16.79,
+      "n": 793,
+      "seconds": 330
+    },
+    "dev_dict": {
+      "bleu": 0.17,
+      "chrf": 6.4,
+      "n": 182,
+      "seconds": 13
+    }
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 2.245580028017421,
+      "dev": {
+        "dev_bible": {
+          "bleu": 25.15,
+          "chrf": 46.87,
+          "n": 793,
+          "seconds": 357
+        },
+        "dev_dict": {
+          "bleu": 9.39,
+          "chrf": 20.34,
+          "n": 182,
+          "seconds": 10
+        }
+      }
+    },
+    {
+      "epoch": 2,
+      "loss": 1.5494272004353522,
+      "dev": {
+        "dev_bible": {
+          "bleu": 28.08,
+          "chrf": 49.33,
+          "n": 793,
+          "seconds": 354
+        },
+        "dev_dict": {
+          "bleu": 10.58,
+          "chrf": 23.33,
+          "n": 182,
+          "seconds": 10
+        }
+      }
+    },
+    {
+      "epoch": 3,
+      "loss": 1.3573068105581079,
+      "dev": {
+        "dev_bible": {
+          "bleu": 28.72,
+          "chrf": 50.03,
+          "n": 793,
+          "seconds": 353
+        },
+        "dev_dict": {
+          "bleu": 12.56,
+          "chrf": 25.23,
+          "n": 182,
+          "seconds": 10
+        }
+      }
+    },
+    {
+      "epoch": 4,
+      "loss": 1.260032252163625,
+      "dev": {
+        "dev_bible": {
+          "bleu": 29.17,
+          "chrf": 50.26,
+          "n": 793,
+          "seconds": 358
+        },
+        "dev_dict": {
+          "bleu": 13.17,
+          "chrf": 25.94,
+          "n": 182,
+          "seconds": 10
+        }
+      }
+    }
+  ]
+}

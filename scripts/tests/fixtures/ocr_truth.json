@@ -1,0 +1,15 @@
+{
+ "note": "Claude chép bằng mắt từ ảnh, CHƯA có người bản ngữ kiểm tra. box = x0,y0,x1,y1 (pixel).",
+ "frames": [
+  {"video": "WL7wxZxDf9k", "t": 300, "box": [160, 230, 700, 590], "text": "Hjan : Mưa\nAdiê hjan: Trời mưa\nAdiê dôk hjan: Trời đang mưa\nHjan ƀhŭk: Mưa bụi\nHjan hlĭm : Mưa dầm"},
+  {"video": "YDq-98IXpM0", "t": 150, "box": [125, 110, 1195, 600], "text": "- Alum k'kuh: Xin chào\n- Anăn: Tên\n- Djuê: Họ\n- Thŭn : Tuổi\n- Thŭn kkiêng : Năm Sinh\n- Bruă knuă : Công việc\n- Klei khăp čiăng: Sở thích\n- Ƀuôn sang : Quê quán, quê hương"},
+  {"video": "YDq-98IXpM0", "t": 720, "box": [130, 105, 1195, 310], "text": "Alum kkuh kơ jih jang. Anăn kâo Y Jut, kâo mrâo 25 thŭn. Kâo hriê\nmơ̆ng Ƀuôn prŏng Ƀuôn Ma Thuôt. Hră anei, kâo adôk mă bruă ti sang\nêa drao čar. Kâo khăp čiăng hlăm klei pah boh, dlăng hră leh anăn kâo\nkhăp hlăm bi mtuôm hŏng ƀiñ găp hlăm hruê kjuh. Mni lač jăk kơ jih\njang drei adôk hmư̆!"},
+  {"video": "a13pF11Y6rY", "t": 100, "box": [64, 88, 420, 670], "text": "Amĭ\nAma\nAmiêt\nAwa\nAprŏng\nAyŏng\nAmai\nAdei\nAduôn\nAê\nAmuôn\nAnak"},
+  {"video": "dGpDS-SZzjs", "t": 300, "box": [40, 85, 560, 590], "text": "Huă : Ăn\nHuă êsei: Ăn cơm\nƀơ̆ng: Ăn\nMnăm : Uống\nMnăm êa : Uống nước\nÊpa : đói, khát\nÊpa êa : Khát nước\nÊpa tian: Đói bụng\nTrei : No\nKnă êsei: Nấu cơm\nTŭk êa : Đun nước\nDjam : Canh"},
+  {"video": "dGpDS-SZzjs", "t": 600, "box": [70, 55, 960, 685], "text": "Kâo êpa êa m'ai (Mình khát nước quá)\nKâo čiăng mnăm êa (Mình muốn uống nước)\nPap mñai, brei kâo sa kčŏk êa đa (Làm ơn, cho mình xin một ly nước)\nKâo êpa tian weih (Mình đối bụng quá)\nKâo čiăng huă êsei (Mình muốn ăn cơm)\nPap mñai, brei kâo sa čiên êsei biă (Làm ơn, cho mình xin một chén cơm)\nIh knă êsei leh ka? (Bạn đã nấu cơm chưa?)\nIh tŭk êa leh ka? (Bạn đã đun nước chưa?)\nKsă leh êsei ih knă hĕ? (Cơm bạn nấu đã chín chưa?)\nMnăm êa hlơr (Uống nước sôi)\nHuă êsei buh amâo djam (Ăn cơm không có canh)\nNao huă bĕ ! Đi ăn nào !\nIh huă leh ka? Bạn đã ăn cơm chưa?\nLŏ huă dơ̆ng bĕ ! Ăn thêm nữa nhé!\nTrei leh ka? Đã ăn no chưa?\nYa huă biă dhit? Sao ăn ít thế?"},
+  {"video": "gzHXnbMRCfo", "t": 250, "box": [220, 70, 1180, 300], "text": "1. Hriê ti anei hŏ: Anh/chị qua đây nhé!\n2. Ti nao? : Anh đi đâu thế? | anh đi đâu vậy?\n3. Ya dôk ngă? Anh đang làm gì vậy?\n4. Suaih pral mơ hĕ? : Anh có khỏe không?"},
+  {"video": "xiqbzrjeQ9E", "t": 260, "box": [60, 65, 1030, 240], "text": "- Hơ'êč hmưi: Chúc phúc, chúc Tết\n- Thŭn bhang mrâo: Năm mới\n- Hrăm hmưi kơ thŭn bhang mrâo: Chúc mừng năm mới\n- Suaih pral: Mạnh khỏe"},
+  {"video": "ygGSnQhSTuM", "t": 470, "box": [30, 85, 500, 165], "text": "- Mnơ̆ng rông: Vật nuôi\n- Hlăm sang: Trong nhà"},
+  {"video": "uvifz01BDs8", "t": 740, "box": [200, 120, 1060, 450], "text": "Tal 8: Kbiă mơng hruh – mnuh mtih. Ya\nadŏ anăn?\nA. Êmô B. Hông\nC. Kbao D. Pui kueč"}
+ ]
+}

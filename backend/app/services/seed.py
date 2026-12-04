@@ -5,14 +5,26 @@ import json
 import uuid
 from pathlib import Path
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from ..core.config import ROOT
+from ..core.db import utcnow
 from ..core.permissions import PERMISSIONS, ROLES
 from ..core.text import search_key
-from ..models import (CorpusExample, LexicalEntry, LexicalForm, LexicalSense, License, OrthographyProfile,
-                      Permission, Role, RolePermission, SenseExample, Source)
+from ..models import (
+    CorpusExample,
+    LexicalEntry,
+    LexicalForm,
+    LexicalSense,
+    License,
+    OrthographyProfile,
+    Permission,
+    Role,
+    RolePermission,
+    SenseExample,
+    Source,
+)
 from .lexicon import term_index
 
 DICTIONARY = ROOT / "data" / "dictionary" / "dictionary_full.json"
@@ -206,20 +218,33 @@ def seed_reference(db: Session) -> None:
     db.flush()
 
 
+TEAM_APPROVED = "team_approved"
+
+
 def _code(value):
     return value.get("code") if isinstance(value, dict) else value
 
 
 def import_dictionary(db: Session, path: Path = DICTIONARY) -> dict:
-    """Nhập từ điển nguồn vào Master Lexicon với nghĩa ở trạng thái 'draft' (chưa chuyên gia xác minh).
+    """Nhập từ điển nguồn vào Master Lexicon, nghĩa ở trạng thái đã duyệt (team_approved).
 
-    Idempotent: bỏ qua mục đã có source_ref. Báo cáo: imported, skipped, duplicate, examples.
+    Nhóm dự án quyết định ngày 02/12/2026: dữ liệu số hoá từ từ điển được coi là đã duyệt (docs/decisions.md, D5).
+    Đây không phải xác minh của chuyên gia ngôn ngữ. Nghĩa đã nhập từ trước còn ở 'draft' được nâng lên cùng mức.
+    Idempotent: bỏ qua mục đã có source_ref. Báo cáo: imported, skipped, promoted, duplicate, examples.
     """
     source = db.scalar(select(Source).where(Source.code == "tudien-ede-viet"))
     profile = db.scalar(select(OrthographyProfile).where(OrthographyProfile.code == "ede-tudien-baseline"))
     data = json.loads(path.read_text(encoding="utf-8"))
     existing = set(db.scalars(select(LexicalEntry.source_ref).where(LexicalEntry.source_id == source.id)))
-    report = {"imported": 0, "skipped": 0, "duplicate_form": 0, "examples": 0, "license_status":
+    now = utcnow()
+    promoted = db.execute(update(LexicalSense).where(
+        LexicalSense.source_id == source.id, LexicalSense.status == "draft",
+        LexicalSense.verification_level == "source_unreviewed").values(
+            status="verified", verification_level=TEAM_APPROVED, verified_at=now)).rowcount
+    db.execute(update(CorpusExample).where(CorpusExample.source_id == source.id,
+                                           CorpusExample.verification_status == "unreviewed").values(
+                                               verification_status=TEAM_APPROVED))
+    report = {"imported": 0, "skipped": 0, "promoted": promoted, "duplicate_form": 0, "examples": 0, "license_status":
               source.license.review_status if source.license else "unknown"}
     seen_forms: set[str] = set()
     # Gán id sẵn và ghi theo lô: tránh hàng nghìn lượt đi-về khi database ở xa (Supabase).
@@ -252,11 +277,12 @@ def import_dictionary(db: Session, path: Path = DICTIONARY) -> dict:
             sense_pos = sense.get("pos")
             sense_row = LexicalSense(id=uuid.uuid4(), entry_id=entry.id, sense_number=n, definition_vi=gloss,
                                      definition_vi_key=search_key(gloss), part_of_speech=_code(sense_pos),
-                                     status="draft", verification_level="source_unreviewed", source_id=source.id)
+                                     status="verified", verification_level=TEAM_APPROVED, verified_at=now,
+                                     source_id=source.id)
             senses.append(sense_row)
             for i, ex in enumerate(sense.get("examples") or []):
                 example = CorpusExample(id=uuid.uuid4(), text_ede=ex["ede"], text_vi=ex["vi"], source_id=source.id,
-                                        verification_status="unreviewed")
+                                        verification_status=TEAM_APPROVED)
                 examples.append(example)
                 links.append(SenseExample(sense_id=sense_row.id, example_id=example.id, position=i))
                 report["examples"] += 1

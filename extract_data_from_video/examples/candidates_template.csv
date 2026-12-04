@@ -1,0 +1,1 @@
+video_id,video_filename,slide_instance_id,slide_start_time,slide_end_time,row_index,layout_type,ede_text_raw,vietnamese_text_raw,ede_text_corrected,vietnamese_text_corrected,ede_ocr_confidence,vi_ocr_confidence,language_role_confidence,bbox_json,pairing_method,review_status,review_note

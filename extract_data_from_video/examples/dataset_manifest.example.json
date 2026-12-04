@@ -1,0 +1,38 @@
+{
+  "dataset_record_id": "ede_demo_000001",
+  "project_id": "project_demo",
+  "video_id": "video_demo_001",
+  "source": {
+    "relative_video_path": "Input/lesson_01.mp4",
+    "video_sha256": "sha256:replace-with-real-hash",
+    "start_seconds": 32.410,
+    "end_seconds": 34.125,
+    "slide_instance_id": "slide_demo_003"
+  },
+  "text": {
+    "language": "ede",
+    "transcript": "REPLACE_WITH_VERIFIED_EDE_TEXT",
+    "translation_language": "vi",
+    "translation": "REPLACE_WITH_VERIFIED_VIETNAMESE_MEANING",
+    "segment_level": "phrase"
+  },
+  "audio": {
+    "original": "original/ede_demo_000001.wav",
+    "cleaned": "cleaned/ede_demo_000001.wav",
+    "synthetic": null
+  },
+  "review": {
+    "status": "APPROVED",
+    "reviewed_at": "2026-12-03T10:30:00Z",
+    "reviewer_label": "human"
+  },
+  "provenance": {
+    "ocr_engine": "paddleocr",
+    "ocr_model_version": "PINNED_VERSION_HERE",
+    "vad_engine": "silero-vad",
+    "alignment_method": "manual_adjusted_vad_candidate",
+    "enhancement_config": {
+      "preset": "speech_clean_v1"
+    }
+  }
+}

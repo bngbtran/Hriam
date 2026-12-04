@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from ..core.config import ROOT, settings
+from .loading import LOAD_LOCK
 
 DIRECTIONS = {("ede", "vi"): "ede2vi", ("vi", "ede"): "vi2ede"}
 
@@ -68,8 +69,9 @@ class NllbAdapter:
         with self._lock:
             if direction not in self._loaded:
                 sys.path.insert(0, str(ROOT / "scripts"))
-                from translate import Translator  # noqa: PLC0415 - nạp torch chỉ khi thật sự cần
-                self._loaded[direction] = Translator(str(self.paths[direction]), direction, settings.mt_beams)
+                with LOAD_LOCK:
+                    from translate import Translator  # noqa: PLC0415 - nạp torch chỉ khi thật sự cần
+                    self._loaded[direction] = Translator(str(self.paths[direction]), direction, settings.mt_beams)
             return self._loaded[direction](lines)
 
 

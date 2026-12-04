@@ -9,12 +9,22 @@ from .errors import AppError
 
 LIMITS = {  # tên: (số lần, trong bao nhiêu giây)
     "auth": (10, 60),
+    "auth_phone": (10, 60),
+    "auth_phone_verify": (20, 60),
     "translate": (60, 60),
+    "tts": (60, 60),
+    "asr": (20, 60),
+    "agent": (20, 60),
+    "suggest": (30, 3600),  # mỗi lượt có thể gọi LLM
+    "translate_gemini": (12, 60),  # mỗi lượt Gemini tốn credit: chặt hơn dịch bằng mô hình cục bộ
     "contribution": (20, 3600),
     "forum": (20, 3600),
     "report": (30, 3600),
     "feedback": (30, 3600),
+    "room_create": (30, 3600),
+    "culture_submit": (30, 3600),
 }
+
 
 _hits: dict[str, deque] = defaultdict(deque)
 _lock = threading.Lock()

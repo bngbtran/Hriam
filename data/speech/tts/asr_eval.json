@@ -1,0 +1,115 @@
+{
+ "clips": 172,
+ "phrases": 6661,
+ "top1": 0.884,
+ "top5": 0.953,
+ "best_bonus_overall": 2.0,
+ "by_bonus": {
+  "0.0": [
+   0.802,
+   0.907
+  ],
+  "1.0": [
+   0.884,
+   0.942
+  ],
+  "2.0": [
+   0.884,
+   0.953
+  ],
+  "3.0": [
+   0.86,
+   0.936
+  ]
+ },
+ "folds": [
+  {
+   "video": "WL7wxZxDf9k",
+   "clips": 16,
+   "bonus": 2.0,
+   "top1": 0.875,
+   "top5": 1.0,
+   "top5_without_bonus": 0.875
+  },
+  {
+   "video": "YDq-98IXpM0",
+   "clips": 23,
+   "bonus": 2.0,
+   "top1": 1.0,
+   "top5": 1.0,
+   "top5_without_bonus": 1.0
+  },
+  {
+   "video": "_zG_oTnxMcc",
+   "clips": 8,
+   "bonus": 2.0,
+   "top1": 0.625,
+   "top5": 1.0,
+   "top5_without_bonus": 0.75
+  },
+  {
+   "video": "a13pF11Y6rY",
+   "clips": 13,
+   "bonus": 2.0,
+   "top1": 0.692,
+   "top5": 0.769,
+   "top5_without_bonus": 0.692
+  },
+  {
+   "video": "dGpDS-SZzjs",
+   "clips": 27,
+   "bonus": 2.0,
+   "top1": 0.963,
+   "top5": 0.963,
+   "top5_without_bonus": 1.0
+  },
+  {
+   "video": "gzHXnbMRCfo",
+   "clips": 25,
+   "bonus": 2.0,
+   "top1": 0.8,
+   "top5": 0.92,
+   "top5_without_bonus": 0.84
+  },
+  {
+   "video": "j-SmDdj0yxU",
+   "clips": 1,
+   "bonus": 2.0,
+   "top1": 1.0,
+   "top5": 1.0,
+   "top5_without_bonus": 1.0
+  },
+  {
+   "video": "jUUY2JoBVtw",
+   "clips": 11,
+   "bonus": 2.0,
+   "top1": 1.0,
+   "top5": 1.0,
+   "top5_without_bonus": 1.0
+  },
+  {
+   "video": "uvifz01BDs8",
+   "clips": 29,
+   "bonus": 2.0,
+   "top1": 0.828,
+   "top5": 0.931,
+   "top5_without_bonus": 0.897
+  },
+  {
+   "video": "xiqbzrjeQ9E",
+   "clips": 11,
+   "bonus": 2.0,
+   "top1": 1.0,
+   "top5": 1.0,
+   "top5_without_bonus": 0.909
+  },
+  {
+   "video": "ygGSnQhSTuM",
+   "clips": 8,
+   "bonus": 2.0,
+   "top1": 1.0,
+   "top5": 1.0,
+   "top5_without_bonus": 1.0
+  }
+ ]
+}

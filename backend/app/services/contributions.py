@@ -14,8 +14,16 @@ from ..core.db import utcnow
 from ..core.deps import audit, notify, permissions_of
 from ..core.errors import AppError
 from ..core.text import nfc, search_key
-from ..models import (ContributionSubmission, CorpusExample, LexicalEntry, LexicalSense, SenseExample, Source,
-                      TranslationCorpus, User)
+from ..models import (
+    ContributionSubmission,
+    CorpusExample,
+    LexicalEntry,
+    LexicalSense,
+    SenseExample,
+    Source,
+    TranslationCorpus,
+    User,
+)
 from .lexicon import term_index
 
 COMMUNITY_SOURCE = "community"

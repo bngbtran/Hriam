@@ -1,6 +1,6 @@
-# Mô hình (tải lên Hugging Face, không đưa vào git) và kết quả train
-models/
-runs/
+# Kết quả train tạm. Mô hình chính thức nằm ở models/, commit bằng Git LFS (.gitattributes)
+/runs/
+runs-edeToVietNam/
 runs-smoke/
 
 __pycache__/
@@ -14,3 +14,34 @@ backend/storage/
 backend/.env
 frontend/node_modules/
 frontend/dist/
+
+# Dữ liệu giọng nói: video, audio, clip (lớn, quản lý bằng DVC sau)
+data/raw/speech/videos/
+data/interim/speech/
+data/speech/clips/
+
+# Môi trường, cache, kết quả tạm
+.env
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+data/interim/phase0_*/
+
+# Tài liệu môn học, không thuộc mã nguồn
+monhoc/
+
+# Clip và file nghe thử, tạo lại được bằng script
+data/speech/clips_aligned/
+data/speech/tts_samples/
+frontend/tsconfig.tsbuildinfo
+# Gói nén mô hình/dữ liệu ở thư mục gốc và cache Hugging Face
+/*.zip
+__huggingface_repos__.json
+data/speech/manifest.jsonl
+data/speech/review.tsv
+data/speech/stats.json
+data/speech/tts/clips/
+data/speech/tts/hf/
+data/speech/tts/eval/

@@ -7,7 +7,8 @@ import { api } from "../../lib/api";
 const ENTRIES = [
   ["/translate", "Dịch thuật", "Ê Đê ↔ tiếng Kinh, kèm trạng thái xác minh.", "qua-tram"],
   ["/dictionary", "Từ điển", "Gần 3.900 mục từ, nhiều nghĩa, ví dụ và nguồn.", "rang-cua"],
-  ["/conversation", "Hội thoại", "Hai người, một thiết bị, lần lượt từng câu.", "chuon-chuon"],
+  ["/assistant", "Trợ lý", "Hỏi từ, nghe đọc mẫu, luyện đọc.", "chuon-chuon"],
+  ["/conversation", "Hội thoại", "Nói chuyện hai thứ tiếng trên một hoặc hai thiết bị.", "than-lan"],
   ["/community", "Cộng đồng", "Hỏi đáp, phát âm, phương ngữ, góp ý bản dịch.", "rua"],
   ["/culture", "Văn hoá", "Kho tư liệu theo quyền của cộng đồng.", "than-lan"],
 ] as const;
@@ -51,7 +52,7 @@ export function HomePage() {
           <dl className="facts">
             <div><dt>{fmt(stats.data?.entries)}</dt><dd>mục từ</dd></div>
             <div><dt>{fmt(stats.data?.examples)}</dt><dd>câu ví dụ</dd></div>
-            <div><dt>{fmt(stats.data?.verified_senses)}</dt><dd>nghĩa đã xác minh</dd></div>
+            <div><dt>{fmt(stats.data?.verified_senses)}</dt><dd>nghĩa đã duyệt</dd></div>
           </dl>
         </section>
         <p className="center muted small mt"><Link to="/rules">Quy tắc cộng đồng</Link> · <Link to="/privacy">Quyền riêng tư</Link> · <Link to="/contribute">Đóng góp từ mới</Link></p>
