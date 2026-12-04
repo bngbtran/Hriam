@@ -1,23 +1,51 @@
-# Câu tiếng Việt thường ngày cần người bản ngữ dịch sang tiếng Ê Đê.
+# 800 câu tiếng Việt thường ngày cần người bản ngữ dịch sang tiếng Ê Đê, 20 chủ đề, mỗi chủ đề 40 câu.
 # Cách làm: chép câu vào cột "vi" của một file .tsv (xem README.md), điền bản dịch vào cột "ede".
 # Dịch theo cách nói tự nhiên hằng ngày, không cần sát từng chữ. Câu nào có nhiều cách nói thì ghi mỗi cách một dòng.
+# Câu có từ nhiều nghĩa hoặc từ vùng miền: xem nghĩa đúng trong cau_dong_am.tsv trước khi dịch.
 
 ## Chào hỏi
-Chào anh.
-Chào chị.
-Chào em.
-Chào bác.
-Anh có khoẻ không?
+Chào anh, anh khoẻ không?
+Chào chị, lâu rồi mới gặp.
+Chào em, em đi đâu đấy?
+Cháu chào bác ạ.
 Tôi khoẻ, cảm ơn anh.
+Dạo này tôi cũng bình thường.
 Lâu quá không gặp.
-Hẹn gặp lại.
-Chúc ngủ ngon.
-Cảm ơn nhiều.
-Không có gì.
-Xin lỗi.
-Không sao đâu.
+Hẹn gặp lại anh ngày mai.
+Cảm ơn chị nhiều lắm.
+Không có gì đâu.
+Xin lỗi, tôi đến muộn.
+Không sao đâu, tôi cũng vừa tới.
+Mời bác ngồi xuống đây.
+Anh đến lúc nào vậy?
+Tôi mới đến hôm qua.
+Dạo này anh làm gì?
+Cả nhà tôi đều khoẻ.
+Tôi xin phép về trước nhé.
+Anh ở lại chơi thêm chút nữa đi.
+Thôi, tôi phải về kẻo tối.
+Cho tôi gửi lời thăm bố mẹ anh.
+Rất vui được gặp chị.
+Tôi cũng vui được gặp anh.
+Chúc anh lên đường bình an.
+Chúc cả nhà năm mới nhiều sức khoẻ.
+Sáng nay anh dậy sớm thế?
+Anh ăn sáng chưa?
+Anh còn nhớ tôi không?
+Xin lỗi, tôi không nhớ tên chị.
+Ai đang gọi ngoài cổng đấy?
+Là tôi đây, mở cửa cho tôi với.
+Hôm nào rảnh anh qua nhà tôi nhé.
+Lâu nay sao không thấy chị ghé chơi?
+Tôi bận đi rẫy suốt nên chưa qua được.
+Chào cả nhà, tôi về đây.
+Mai mình gặp nhau ở quán cà phê nhé.
+Con chào tía, con mới về.
+Dạo ni anh khoẻ không?
+Chị đi mô về đó?
+Sao dạo này anh ốm quá vậy?
 
-## Giới thiệu
+## Giới thiệu bản thân
 Tên tôi là H'Hen.
 Anh tên là gì?
 Năm nay em bao nhiêu tuổi?
@@ -26,96 +54,791 @@ Tôi đến từ Buôn Ma Thuột.
 Nhà anh ở đâu?
 Nhà tôi ở gần chợ.
 Anh làm nghề gì?
-Tôi làm rẫy.
-Tôi đang học tiếng Ê Đê.
+Tôi làm rẫy với bố mẹ.
+Anh là người Ê Đê phải không?
+Vâng, tôi là người Ê Đê.
+Không, tôi là người Kinh.
+Chị học tiếng Ê Đê được bao lâu rồi?
+Anh nói tiếng Ê Đê giỏi quá.
+Tôi chỉ biết nói một chút thôi.
+Chị có gia đình chưa?
+Tôi chưa lập gia đình.
+Đây là bạn tôi, tên là Y Moan.
+Cô ấy là cô giáo của tôi.
+Anh ấy làm việc ở trạm y tế.
+Em đang học lớp mấy?
+Anh ở đây lâu chưa?
+Tôi sống ở buôn này từ nhỏ.
+Quê tôi ở xa lắm.
+Tôi thích đá bóng và nghe nhạc.
+Lúc rảnh tôi hay dệt vải.
+Tôi không biết hát, chỉ thích nghe thôi.
+Tôi sinh ra ở Đắk Lắk.
+Sinh nhật của em là ngày nào?
+Chúng ta bằng tuổi nhau đấy.
+Anh viết tên anh ra đây giúp tôi.
+Tên anh đọc như thế nào?
+Cứ gọi tôi là H'Mi nhé.
+Trước đây tôi làm công nhân ở Sài Gòn.
+Bây giờ tôi đã về quê làm rẫy.
+Tôi là con thứ ba trong nhà.
+Tôi năm nay ba mươi lăm tuổi.
+Ba tôi là thầy giáo.
+Quê anh ở mô rứa?
+Tôi tên Hai, con cả trong nhà.
 
 ## Gia đình
 Đây là mẹ tôi.
 Bố tôi đi làm rẫy rồi.
 Nhà anh có mấy người?
-Nhà tôi có năm người.
-Tôi có hai anh trai và một em gái.
+Nhà tôi có sáu người.
 Em bé đang ngủ.
 Bà ngoại tôi đã già rồi.
 Con đi học về chưa?
+Con về rồi mẹ ơi.
+Chị gái tôi mới lấy chồng.
+Vợ anh đang làm gì?
+Vợ tôi đang nấu cơm.
+Con trai anh lớn quá rồi.
+Cháu lên sáu tuổi rồi ạ.
+Em trai tôi đang học ở thành phố.
+Mẹ ơi, con đói bụng.
+Chờ mẹ một chút, cơm sắp chín rồi.
+Con trông em giúp mẹ nhé.
+Con phải làm bài tập, không trông em được.
+Bố dặn con về nhà sớm.
+Tối nay cả nhà cùng ăn cơm nhé.
+Dì tôi làm ở bệnh viện huyện.
+Em bé nhà chị mấy tháng rồi?
+Cháu được bảy tháng rồi.
+Em bé biết đi chưa?
+Bà đang ngồi dệt vải trước nhà.
+Ông ơi, ông có mệt không?
+Con lấy cho ông cốc nước.
+Vợ chồng tôi cưới nhau được mười năm rồi.
+Nhớ gọi điện cho bố mẹ nhé.
+Tôi nhớ nhà lắm.
+Cuối tuần con có về nhà không?
+Tuần này con bận, tuần sau con về.
+Anh em trong nhà phải thương nhau.
+Bà ngoại sống chung với chúng tôi.
+Bố tôi không cho tôi đi chơi khuya.
+Tôi thương bà tôi nhất.
+Em bé đang tập bò trên sàn.
+U tôi năm nay bảy mươi tuổi.
+Bầm ơi, con nhớ bầm lắm.
+Cha tôi dạy tôi đánh chiêng.
 
 ## Ăn uống
-Tôi đói rồi.
-Tôi khát nước.
+Tôi đói bụng rồi.
+Tôi khát nước quá.
 Anh ăn cơm chưa?
-Tôi ăn rồi.
-Mời anh ăn cơm.
+Tôi ăn rồi, cảm ơn chị.
 Món này ngon quá.
 Cho tôi một ly nước.
 Anh uống cà phê không?
-Tôi không uống rượu.
-Hôm nay nấu canh gì?
-Ăn thêm đi.
-Tôi no rồi.
+Tôi không uống được rượu.
+Ăn thêm đi anh.
+Tôi no rồi, không ăn nữa đâu.
+Canh hơi mặn một chút.
+Cho thêm ít muối vào nhé.
+Tôi ăn cay được, nhưng ít thôi.
+Món này làm bằng gì vậy?
+Món này là cà đắng nấu với cá khô.
+Tôi chưa ăn cà đắng bao giờ.
+Hơi đắng nhưng mà ngon.
+Ở đây có món gì ngon?
+Cho tôi một tô phở.
+Cho tôi thêm đôi đũa.
+Cà phê này đắng quá.
+Anh uống trà nóng hay trà lạnh?
+Tối qua chúng tôi ăn thịt nướng.
+Cơm nguội rồi, để tôi hâm lại.
+Bữa sáng anh thường ăn gì?
+Sáng nào tôi cũng ăn xôi.
+Trái bơ này chín chưa?
+Để thêm hai ngày nữa mới ăn được.
+Trẻ con không được uống rượu.
+Cả nhà đợi anh về ăn cơm.
+Mọi người ăn trước đi, đừng đợi tôi.
+Tính tiền giúp tôi với.
+Không được, để tôi trả cho.
+Cơm lam nướng trong ống tre thơm lắm.
+Con ăn từ từ thôi kẻo nghẹn.
+Trưa nay mình ăn gì đây?
+Cho tôi một ly trà đá.
+Xoài này chín rồi, ngọt lắm.
+Cho tôi xin thêm một chén cơm.
+Tôi thích ăn bắp luộc.
 
-## Mua bán
+## Nấu ăn và việc nhà
+Hôm nay ai nấu cơm?
+Để tôi nấu cho.
+Con vo gạo giúp mẹ nhé.
+Nhóm bếp lên đi con.
+Nồi cơm sắp cháy rồi kìa!
+Nước sôi chưa?
+Nước sôi rồi, cho rau vào đi.
+Chị dạy tôi nấu món này được không?
+Rửa rau cho sạch nhé.
+Thái thịt mỏng thôi.
+Con dao này cùn quá.
+Anh mài dao giúp tôi với.
+Con quét nhà rồi, còn chưa lau.
+Rửa chén xong thì úp lên kệ.
+Ai làm vỡ cái bát này?
+Con lỡ tay, con xin lỗi mẹ.
+Quần áo phơi khô chưa?
+Trời mưa rồi, cất quần áo vào đi!
+Chiều nay em giặt đồ nhé.
+Em giặt từ sáng rồi.
+Nhà hết nước rồi.
+Bếp còn lửa không?
+Nhớ tắt bếp trước khi ra ngoài.
+Nhà hết muối rồi, con đi mua nhé.
+Giã gạo mệt nhưng mà vui.
+Để cái nồi xuống đất đi.
+Cái nồi nóng lắm, đừng sờ vào.
+Thịt này phải nướng bao lâu?
+Anh đổ rác giúp em được không?
+Được, để anh đổ cho.
+Tủ lạnh còn gì ăn không?
+Còn ít cá với mấy quả trứng.
+Cửa sổ bẩn quá, phải lau thôi.
+Hôm nay đến lượt ai rửa bát?
+Hôm qua con rửa rồi mà.
+Mẹ muối dưa ngon nhất nhà.
+Bỏ thêm chút đường vào nồi cá.
+Nhà dơ quá, quét lại đi con.
+Luộc khoai mì lâu mới mềm.
+Má kho thịt heo thơm quá.
+
+## Đi chợ, mua bán
 Cái này bao nhiêu tiền?
-Đắt quá.
+Đắt quá chị ơi.
 Bớt cho tôi một chút.
 Tôi mua hai ký gạo.
-Chợ mở cửa lúc mấy giờ?
 Ở đây có bán cà phê không?
 Tôi không có tiền lẻ.
+Cá này có tươi không?
+Cá mới bắt sáng nay đấy.
+Vâng, rau nhà tôi trồng.
+Một bó rau bao nhiêu?
+Một bó mười nghìn.
+Mua ba bó thì bớt cho tôi nhé.
+Thế thì tôi không mua nữa.
+Thôi được, tôi bớt cho chị năm nghìn.
+Chị cân cho tôi một ký cà chua.
+Cân thiếu rồi chị ơi.
+Cái áo này có cỡ lớn hơn không?
+Cỡ đó hết hàng rồi.
+Tôi mặc thử được không?
+Áo này hơi chật.
+Chị gói lại giúp tôi.
+Tôi trả bằng chuyển khoản được không?
+Được, chị quét mã này nhé.
+Chị thối tiền cho tôi chưa?
+Gà này bán thế nào?
+Gà thả vườn, một trăm nghìn một ký.
+Tôi muốn mua một cái gùi.
+Cái gùi này ai đan vậy?
+Tấm thổ cẩm này đẹp quá.
+Dệt tấm này mất cả tháng trời.
+Hôm nay chợ đông người quá.
+Tôi đi chợ mua ít đồ ăn.
+Hôm nay bán được nhiều không chị?
+Ế lắm, từ sáng đến giờ mới bán được ít.
+Mua xong chưa, mình về thôi.
+Chờ tôi chút, tôi mua thêm ít ớt.
+Tôi muốn mua một cái ô.
+Bán cho tôi một ký đường.
+Thịt bò hôm nay bao nhiêu một ký?
+Má mua cho con cây viết nghe má.
+
+## Làm rẫy
+Hôm nay anh có đi rẫy không?
+Sáng sớm tôi đi rẫy rồi.
+Rẫy nhà anh ở đâu?
+Rẫy tôi ở bên kia suối.
+Được mùa nhưng giá thấp.
+Bao giờ nhà chị hái cà phê?
+Tháng sau nhà tôi bắt đầu hái.
+Anh hái giúp tôi một ngày được không?
+Cỏ mọc nhiều quá, phải làm cỏ thôi.
+Nhớ mang theo cuốc với dao.
+Cái cuốc của tôi gãy cán rồi.
+Lúa bắt đầu trổ bông rồi.
+Khoảng hai tuần nữa thì gặt.
+Phải tưới nước cho cây tiêu.
+Giếng ngoài rẫy cạn nước rồi.
+Cây này bị sâu ăn hết lá.
+Tôi bón phân từ tuần trước.
+Đất ở đây tốt lắm.
+Đất này trồng được cây gì?
+Trồng sầu riêng hay bơ đều được.
+Làm nốt hàng này rồi nghỉ.
+Uống nước đi cho đỡ mệt.
+Khỉ vào rẫy phá hết hoa màu.
+Phải làm cái chòi để canh rẫy.
+Tôi đào hố còn anh trồng cây nhé.
+Xe công nông chở được mấy bao cà phê?
+Chở được hai mươi bao.
+Cà phê phơi trên sân, đừng giẫm vào.
+Hôm nay giá tiêu bao nhiêu một ký?
+Tiêu đang lên giá đấy.
+Mẹ gùi lúa về nhà.
+Gùi nặng quá, để con đeo cho.
+Đừng đốt, gió to dễ cháy rừng lắm.
+Làm rẫy vất vả lắm con ạ.
+Chiều nay về sớm một chút nhé.
+Nhà tôi trồng xen tiêu với cà phê.
+Ba tôi đang cuốc đất ngoài rẫy.
+Nhà tôi trồng chín sào cà phê.
+Khoai mì năm ni được giá không?
+Đá nhiều quá, không cuốc được.
+
+## Chăn nuôi, con vật
+Nhà chị nuôi bao nhiêu con gà?
+Nhà tôi nuôi khoảng ba chục con.
+Con cho gà ăn chưa?
+Con cho ăn từ sáng rồi.
+Trâu nhà ai lạc vào vườn tôi?
+Chắc là trâu của nhà Y Blơ.
+Dắt trâu về chuồng đi con.
+Con chó này có cắn không?
+Đừng lại gần con chó lạ.
+Con mèo bắt được chuột rồi.
+Con mèo leo lên mái nhà rồi.
+Gà mái mới đẻ được tám quả trứng.
+Con lợn này nặng bao nhiêu ký?
+Chắc khoảng tám mươi ký.
+Nhà tôi sắp bán hai con lợn.
+Con dê ăn hết rau của tôi rồi!
+Tối qua có con gì kêu ngoài chuồng?
+Chắc là con chồn vào bắt gà.
+Phải sửa lại cái chuồng gà.
+Con trâu bị ốm, không chịu ăn.
+Tôi gọi rồi, chiều họ đến.
+Nhớ tiêm phòng cho chó nhé.
+Ngày xưa buôn mình có nhiều voi.
+Bây giờ voi còn ít lắm.
+Con thấy voi ở Buôn Đôn rồi.
+Con voi này bao nhiêu tuổi?
+Đừng chọc phá tổ ong.
+Tôi bị ong đốt sưng cả tay.
+Rắn này không độc, đừng sợ.
+Buổi sáng chim hót nghe vui tai.
+Cá dưới suối dạo này ít lắm.
+Chiều nay đi câu cá không?
+Anh bán cho tôi con chó con nhé.
+Tôi không bán, tôi cho anh đấy.
+Con gà trống gáy từ bốn giờ sáng.
+Trẻ con thích chơi với chó mèo.
+Con kiến bò trên bàn kìa.
+Coi chừng con trâu đá đấy!
+Nhà em nuôi ba con heo.
+Sáng sớm má cho heo ăn.
+
+## Khám bệnh, sức khoẻ
+Tôi bị đau đầu.
+Con tôi bị sốt từ tối qua.
+Anh nên đi khám bệnh.
+Trạm y tế ở đâu?
+Anh đã đỡ chưa?
+Tôi đỡ nhiều rồi, cảm ơn bác sĩ.
+Anh đau ở chỗ nào?
+Tôi đau ở bụng bên phải.
+Đau từ sáng hôm qua.
+Anh có bị ho không?
+Tôi ho nhiều về đêm.
+Há miệng ra cho tôi xem nào.
+Huyết áp của bác hơi cao.
+Bác nhớ ăn ít muối nhé.
+Chị có dị ứng thuốc nào không?
+Tôi không bị dị ứng thuốc.
+Uống sau khi ăn no.
+Cháu không muốn uống thuốc đâu.
+Uống thuốc đi cho mau khỏi.
+Bác sĩ ơi, bệnh này có nặng không?
+Tôi phải nằm viện mấy ngày?
+Khoảng ba ngày thì được về.
+Chị mang thai tháng thứ mấy rồi?
+Con tôi đã tiêm phòng đủ chưa?
+Nhanh lên, gọi xe cấp cứu đi!
+Anh ấy ngã từ trên cây xuống.
+Vết thương chảy nhiều máu quá.
+Rửa vết thương bằng nước sạch trước đã.
+Tối qua tôi mất ngủ.
+Tôi chóng mặt quá, cho tôi ngồi một lát.
+Nhớ ngủ màn để khỏi bị muỗi đốt.
+Trước khi ăn phải rửa tay.
+Tôi để quên thẻ ở nhà rồi.
+Tuần sau nhớ đến khám lại nhé.
+Bà tôi bị đau lưng lâu năm.
+Tôi không sao, chỉ hơi mệt thôi.
+Má bên phải của cháu bị sưng.
+Má cháu bị bệnh, phải nằm viện.
+Bác bị tiểu đường, đừng ăn ngọt.
+Chân đau nên tôi phải đi chậm.
+
+## Trường học
+Hôm nay con học mấy tiết?
+Con học bốn tiết ạ.
+Bài này khó quá.
+Anh nói chậm lại được không?
+Câu này tiếng Ê Đê nói thế nào?
+Thầy giảng lại giúp em với ạ.
+Các em mở sách trang mười.
+Em nào biết thì giơ tay.
+Vì sao em chưa làm bài?
+Tối qua nhà em bị mất điện ạ.
+Cho em mượn cái bút được không?
+Được, dùng xong trả mình nhé.
+Chiều nay lớp mình có học không?
+Chiều nay được nghỉ.
+Em viết chữ đẹp lắm.
+Chữ này đọc là gì?
+Các em đọc theo cô nhé.
+Ngày mai có bài kiểm tra.
+Em ôn bài kỹ chưa?
+Em ôn rồi nhưng vẫn lo.
+Con được tám điểm toán.
+Giỏi lắm, cố gắng thêm nhé.
+Hôm nay bạn Y Khoa nghỉ học.
+Bạn ấy bị sốt nên xin nghỉ.
+Trường con cách nhà bao xa?
+Đi bộ khoảng hai mươi phút.
+Em thích học môn gì nhất?
+Em thích môn vẽ nhất.
+Em muốn làm bác sĩ.
+Chiều nay có họp phụ huynh.
+Bố mẹ em bận, bà em đi họp thay.
+Đừng nói chuyện trong giờ học.
+Con nhớ mang áo mưa đi học.
+Các bạn đang chơi ngoài sân.
+Giờ ra chơi mình đi nhảy dây nhé.
+Mình không chơi đâu, mình đau chân.
+Lớp em có chín bạn nữ.
+Giờ ra chơi các bạn đá cầu.
+Bài ni khó quá, răng làm được?
+Năm học mới bắt đầu từ tháng chín.
 
 ## Hỏi đường, đi lại
-Đường đến chợ đi lối nào?
 Buôn này tên là gì?
 Từ đây đến đó có xa không?
 Đi thẳng rồi rẽ trái.
-Tôi bị lạc đường.
 Anh đi đâu đấy?
-Tôi đi chợ.
 Mai tôi về buôn.
 Đi xe máy mất bao lâu?
+Khoảng nửa tiếng là tới.
+Cho tôi hỏi bệnh viện ở đâu?
+Anh đi quá rồi, phải quay lại.
+Gần đây có cây xăng không?
+Cách đây hai cây số có một cây xăng.
+Xe tôi bị thủng lốp.
+Chỗ sửa xe ở cạnh trường học.
+Anh cho tôi đi nhờ được không?
+Được, anh lên xe đi.
+Tiếc quá, xe tôi chở đủ người rồi.
+Đi chậm thôi, đằng trước có dốc.
+Xe buýt mấy giờ chạy?
+Chuyến đầu chạy lúc sáu giờ sáng.
+Tôi muốn mua một vé đi Buôn Ma Thuột.
+Xe này có đi qua Krông Pắc không?
+Tới nơi thì gọi tôi nhé.
+Cho tôi xuống ở đây.
+Cầu này yếu, xe lớn không qua được.
+Nhà văn hoá buôn ở chỗ nào?
+Ở cuối buôn, gần bến nước.
+Đi bộ ra đó được không?
+Đi bộ được, cũng gần thôi.
+Trời tối rồi, đừng đi một mình.
+Anh có biết nhà Y Wan không?
+Biết, nhà có cây xoài to trước cổng.
+Tôi không biết, anh hỏi người khác thử xem.
+Xe hết xăng giữa rừng thì khổ.
+Anh chỉ giúp tôi trên bản đồ với.
+Bao giờ thì mình tới nơi?
+Đến ngã ba thì rẽ phải.
+Tôi bị lạc đường rồi.
+Đường này đang sửa, đi đường khác đi.
+Chợ ở mô, chỉ giùm tôi với?
+Xe đò mấy giờ chạy hả chú?
 
-## Thời gian, thời tiết
+## Ngày giờ, hẹn gặp
 Bây giờ là mấy giờ?
-Hôm nay là thứ mấy?
+Bây giờ là bảy giờ rưỡi.
+Hôm nay là thứ tư.
+Sáng mai tôi bận.
+Chiều nay anh rảnh không?
+Chiều nay tôi rảnh từ ba giờ.
+Mấy giờ thì mình gặp nhau?
+Sớm quá, chín giờ được không?
+Được, vậy chín giờ gặp nhau.
+Anh nhớ đến đúng giờ nhé.
+Tôi sẽ đến muộn một chút.
+Hôm qua anh đi đâu cả ngày?
+Hôm kia tôi về thăm bà ngoại.
+Cuối tuần này anh làm gì?
+Cuối tuần tôi ở nhà nghỉ.
+Mỗi sáng tôi dậy lúc năm giờ.
+Buổi tối anh thường ngủ lúc mấy giờ?
+Khuya rồi, đi ngủ thôi.
+Còn sớm mà, ngồi chơi chút nữa đi.
+Đợi tôi mười phút nhé.
+Khi nào anh về?
+Có lẽ tối mai tôi về.
+Tháng sau em gái tôi cưới.
+Bao lâu nữa thì xong?
+Nhanh lên kẻo trễ giờ!
+Từ từ thôi, còn nhiều thời gian.
+Lịch hẹn đổi sang thứ sáu rồi.
+Thứ sáu tôi không đi được.
+Ngày xưa ở đây toàn là rừng.
+Trước kia tôi cũng sống ở đây.
+Sau này con sẽ hiểu.
+Lần trước mình gặp nhau khi nào?
+Bữa nay tôi rảnh cả ngày.
+Hết giờ rồi, mình về thôi.
+Hôm nào cũng bận như thế à?
+Năm ngoái tôi còn đi học.
+Chừ là mấy giờ rồi?
+Chín giờ tối mà chưa ăn cơm à?
+Bữa hổm tôi có ghé mà anh đi vắng.
+Sang năm ba tôi sáu mươi tuổi.
+
+## Thời tiết, mùa
 Hôm qua trời mưa to.
 Hôm nay trời nắng.
 Trời sắp mưa rồi.
-Sáng mai tôi bận.
-Chiều nay anh rảnh không?
-Mùa này cà phê chín rồi.
+Hôm nay trời nóng quá.
+Mặc thêm áo ấm vào con.
+Con không lạnh đâu mẹ.
+Mưa suốt ba ngày rồi chưa tạnh.
+Bao giờ mới hết mưa đây?
+Gió to quá, đóng cửa lại đi.
+Trời nhiều mây, chắc chiều có mưa.
+Mùa khô ở đây kéo dài sáu tháng.
+Mùa mưa bắt đầu từ tháng năm.
+Anh thích mùa nào nhất?
+Tôi thích mùa khô vì dễ đi lại.
+Đêm qua sấm chớp dữ quá.
+Con có sợ sấm không?
+Nắng thế này phải đội mũ vào.
+Trời mưa thì đừng trú dưới gốc cây.
+Áo tôi ướt hết rồi.
+Thay áo đi kẻo cảm lạnh.
+Sương mù dày, không thấy gì cả.
+Trời mát, đi dạo chút không?
+Mai trời có mưa không nhỉ?
+Đài báo mai trời nắng.
+Tôi quên mang áo mưa rồi.
+Mặc tạm áo mưa của tôi đi.
+Hạn hán làm cháy hết lúa.
+Năm nay mưa muộn quá.
+Bụi đỏ bay đầy nhà.
+Tối nay trăng sáng quá.
+Trời tối sớm vào mùa đông.
+Chờ tạnh mưa rồi hãy về.
+Mấy hôm nay trời oi bức khó ngủ.
+Cầu vồng kìa, đẹp quá!
+Bão sắp vào, mọi người cẩn thận.
+Gió thổi bay mất cái nón rồi.
+Đêm nay nhiều sao quá.
+Sao hôm nay trời lạnh vậy?
+Trời mưa, đường trơn lắm.
+Đem theo cây dù kẻo mưa.
 
-## Sức khoẻ
-Tôi bị đau đầu.
-Con tôi bị sốt.
-Anh nên đi khám bệnh.
-Trạm y tế ở đâu?
-Uống thuốc này ngày hai lần.
-Anh đã đỡ chưa?
+## Công việc, tiền bạc
+Hôm nay tôi đi làm cả ngày.
+Anh làm ở công ty nào?
+Tôi làm ở xưởng chế biến cà phê.
+Công việc có vất vả không?
+Lương một tháng được bao nhiêu?
+Đủ ăn thôi chị ạ.
+Anh đang tìm việc làm à?
+Vâng, anh biết chỗ nào tuyển người không?
+Mấy giờ anh tan làm?
+Năm giờ chiều tôi mới tan làm.
+Hôm nay tôi xin nghỉ một ngày.
+Sao anh lại xin nghỉ?
+Tháng này tôi phải làm thêm giờ.
+Anh cho tôi mượn ít tiền được không?
+Anh cần mượn bao nhiêu?
+Tôi cần khoảng năm trăm nghìn.
+Tuần sau tôi trả lại anh nhé.
+Không vội, lúc nào có thì trả.
+Tôi muốn gửi tiền vào ngân hàng.
+Chị điền vào tờ giấy này giúp tôi.
+Tôi muốn vay tiền mua phân bón.
+Lãi suất vay là bao nhiêu?
+Nhà tôi còn nợ ngân hàng.
+Phải để dành tiền cho con đi học.
+Làm chung với nhau thì phải giúp nhau.
+Việc này để tôi lo.
+Anh làm xong chưa?
+Gần xong rồi, còn một chút nữa.
+Học nghề đó mất bao lâu?
+Chị tôi mở tiệm may ở thị trấn.
+Dạo này tiệm đông khách không?
+Làm việc gì cũng phải kiên nhẫn.
+Ký tên vào đây giúp tôi.
+Tôi phải đọc kỹ rồi mới ký.
+Anh giữ hoá đơn lại nhé.
+Đừng chuyển tiền cho người lạ.
+Ba tôi làm thợ xây.
+Làm chi mà cực rứa anh?
+Tiền này xài hết tháng không?
+Anh ấy đậu xe trước công ty.
 
-## Công việc, học tập
-Hôm nay tôi đi làm.
-Tôi phải đi học.
-Bài này khó quá.
-Anh nói chậm lại được không?
-Tôi không hiểu.
-Câu này tiếng Ê Đê nói thế nào?
-Anh giúp tôi với.
-Để tôi làm cho.
+## Nhà cửa, đồ dùng
+Nhà anh có mấy gian?
+Nhà dài này có bảy gian.
+Nhà này làm bằng gỗ gì?
+Mái nhà dột rồi, phải sửa thôi.
+Chủ nhật tôi bận, thứ bảy được không?
+Cái thang này chắc không?
+Lên cầu thang cẩn thận nhé.
+Để dép ở ngoài rồi vào nhà.
+Chìa khoá ở trên bàn ấy.
+Tôi tìm mãi mà không thấy.
+Bật đèn lên giúp tôi.
+Đèn hỏng rồi, không sáng nữa.
+Khi nào thì có điện lại?
+Đóng cửa lại kẻo muỗi vào.
+Cái ghế này gãy chân rồi.
+Cho tôi mượn cái búa một lát.
+Anh đóng giúp tôi cái đinh này.
+Trải chiếu ra cho khách ngồi.
+Cái chăn này ấm lắm.
+Cái ché này có từ đời ông tôi.
+Treo cái gùi lên vách đi.
+Phòng này rộng và mát.
+Nhà mới của chị đẹp quá.
+Chúng tôi làm nhà mất nửa năm.
+Tháng sau chúng tôi dọn về.
+Phòng trọ này thuê bao nhiêu một tháng?
+Tiền điện tính riêng phải không?
+Vòi nước bị rò rồi.
+Cái quạt này kêu to quá.
+Vứt cái này đi được chưa?
+Đừng vứt, tôi còn dùng.
+Để đồ vào đúng chỗ cũ.
+Sân nhà rộng, trẻ con tha hồ chơi.
+Nhà bếp ở phía sau.
+Cột nhà này to bằng một người ôm.
+Cái xô này thủng đáy rồi.
+Nhà tôi có năm cái ghế.
+Trên vách có con thằn lằn đang bò.
+Cái mền để ở mô rồi mạ?
+Cái ly bể rồi, coi chừng đứt chân.
+
+## Điện thoại, mạng
+Alô, ai đấy ạ?
+Tôi là Y Nam đây.
+Anh nghe rõ không?
+Tôi nghe không rõ, nói to lên chút.
+Số của tôi đây, anh lưu lại nhé.
+Xin lỗi, tôi không cho số được.
+Điện thoại tôi sắp hết pin.
+Cho tôi mượn cục sạc với.
+Nhà chị có mạng không?
+Mật khẩu mạng là gì vậy?
+Tối nay mình gọi video nhé.
+Anh nhắn tin cho tôi nhé.
+Xin lỗi, giờ tôi mới đọc tin nhắn.
+Gửi ảnh hôm qua cho tôi với.
+Ảnh này ai chụp mà đẹp thế?
+Chụp giúp chúng tôi một tấm ảnh.
+Điện thoại này mua bao nhiêu?
+Điện thoại của tôi bị rơi xuống nước.
+Tiệm kia sửa điện thoại giỏi lắm.
+Con đừng xem điện thoại nhiều quá.
+Tắt điện thoại rồi đi ngủ đi.
+Chị dạy tôi dùng cái này với.
+Bấm vào đây rồi chờ một chút.
+Sao nó không chạy nhỉ?
+Đừng bấm vào đường dẫn lạ nhé.
+Có người lạ gọi đòi chuyển tiền.
+Đừng nghe, bọn lừa đảo đấy.
+Nhầm số rồi anh ơi.
+Giờ tôi đang lái xe, chưa nghe được.
+Bà muốn nghe giọng cháu lắm.
+Mẹ đang gọi, con nghe máy đi.
+Mai nhớ gọi tôi dậy sớm.
+Anh có nghe đài tiếng Ê Đê không?
+Có, sáng nào tôi cũng nghe.
+Bài hát này tìm ở đâu?
+Máy nói nhanh quá, tôi nghe không kịp.
+Tháng này tiền mạng mắc quá.
+Răng gọi hoài không nghe máy?
+Đợi năm phút nữa tôi gọi lại.
+Điện thoại hư rồi, xài không được.
 
 ## Cảm xúc, ý kiến
 Tôi vui lắm.
 Tôi buồn quá.
 Tôi thích cái này.
-Tôi không thích.
-Hay quá!
-Được rồi.
-Không được.
-Tôi nghĩ là đúng.
-Đừng lo.
-Cẩn thận nhé.
+Tôi không thích chút nào.
+Tôi nghĩ như thế là đúng.
+Tôi thì nghĩ khác.
+Anh đừng lo quá.
+Sao trông em buồn thế?
+Đừng khóc nữa, có tôi đây.
+Tôi giận anh rồi đấy.
+Cho tôi xin lỗi nhé.
+Thôi, tôi không giận nữa.
+Có gì mà sợ, tôi đi cùng.
+Anh thấy thế nào?
+Tôi thấy cũng được.
+Tôi tự hào về con lắm.
+Thật không, tôi không tin.
+Thật mà, tôi nói dối làm gì.
+Tiếc quá, tôi không đi được.
+Tôi mệt và chán lắm rồi.
+Chuyện này buồn cười quá.
+Đừng cười tôi nhé.
+Tôi ngại nói trước đông người.
+Cứ nói đi, không ai cười đâu.
+Tôi thấy cái bên trái đẹp hơn.
+Anh nói đúng rồi đấy.
+Tôi không đồng ý với anh.
+Theo chị thì nên làm thế nào?
+Tôi lo cho sức khoẻ của bố.
+May quá, tìm thấy rồi!
+Tôi bất ngờ khi gặp lại anh.
+Em thương anh thật lòng.
+Chuyện cũ rồi, quên đi.
+Nghe anh nói tôi yên tâm hơn.
+Tôi không biết phải làm sao bây giờ.
+Anh ấy vui tính lắm.
+Nó mắc cỡ nên không dám nói.
+Nghe khen, má con bé đỏ lên.
+Răng buồn rứa, kể tôi nghe coi.
+Đường xa nhưng tôi vẫn thích đi.
+
+## Nhờ vả, từ chối
+Anh giúp tôi với.
+Để tôi làm cho.
+Chị giúp tôi một tay được không?
+Được, tôi ra ngay đây.
+Anh khiêng giúp tôi cái bàn này.
+Nặng quá, gọi thêm người đi.
+Cho tôi mượn xe máy một lát nhé.
+Xe tôi hỏng rồi, không cho mượn được.
+Yên tâm, tôi trông cho.
+Anh mua giúp tôi ít thuốc nhé.
+Tôi không tiện đường, anh nhờ người khác nhé.
+Chị đọc giúp tôi tờ giấy này.
+Anh dịch câu này sang tiếng Việt giúp tôi.
+Làm ơn cho tôi hỏi một chút.
+Anh cứ hỏi đi.
+Tôi có thể ngồi đây được không?
+Tối nay đi chơi với tôi không?
+Tối nay tôi không đi được.
+Hẹn anh dịp khác nhé.
+Uống với tôi một ly đi.
+Tôi không hút thuốc, cảm ơn anh.
+Anh giữ hộ tôi cái túi này.
+Để đấy, tôi giữ cho.
+Đừng làm phiền ông đang ngủ.
+Anh nói lại lần nữa được không?
+Viết ra giấy giúp tôi được không?
+Chị chờ tôi một chút được không?
+Tôi không chờ được lâu đâu.
+Anh cứ thử xem sao.
+Cảm ơn anh đã giúp tôi.
+Có gì đâu, hàng xóm với nhau mà.
+Đưa cho tôi cái kia với.
+Cho tôi xin ít lửa nhóm bếp.
+Anh về sớm giúp em nhé.
+Xin anh đừng nói với ai.
+Tôi hứa sẽ không nói.
+Ba ơi, chở con đi học với.
+Thôi, đừng bỏ đá vào ly tôi.
+Đi mô cho tôi đi với.
+Mắc công chuyện rồi, tôi không qua được.
 
 ## Lễ hội, văn hoá
 Tối nay buôn có lễ hội.
 Mời anh đến nhà tôi chơi.
 Mọi người cùng uống rượu cần.
 Tiếng chiêng nghe hay quá.
-Năm nay được mùa.
+Lễ hội bắt đầu lúc mấy giờ?
+Khi trời tối thì bắt đầu.
+Anh biết đánh chiêng không?
+Tôi không biết, anh dạy tôi nhé.
+Già làng đang nói chuyện với mọi người.
+Các cô gái mặc váy áo thổ cẩm.
+Bộ váy này tự tay bà tôi dệt.
+Cho tôi chụp ảnh được không?
+Mọi người nắm tay nhau múa quanh lửa.
+Vào múa cùng chúng tôi đi!
+Tôi múa xấu lắm, tôi đứng xem thôi.
+Uống rượu cần phải uống thế nào?
+Khách được mời uống trước.
+Tôi uống một chút thôi nhé.
+Đám cưới tổ chức ở nhà gái.
+Chúc hai em trăm năm hạnh phúc.
+Đúng rồi, con cái mang họ mẹ.
+Con gái đi hỏi chồng, đúng không?
+Vâng, theo phong tục là như vậy.
+Ông kể khan suốt đêm không nghỉ.
+Lễ cúng bến nước làm vào dịp nào?
+Thường làm sau khi gặt lúa xong.
+Trong lúc cúng mọi người phải giữ im lặng.
+Mừng lúa mới, nhà nào cũng vui.
+Tết này anh có về quê không?
+Tết năm nay tôi ở lại buôn.
+Trẻ con thích nhất là được lì xì.
+Bộ chiêng này quý lắm.
+Bài hát này nói về điều gì?
+Bài hát kể về tình yêu đôi lứa.
+Ghế kpan dài làm từ một cây gỗ.
+Lễ hội năm sau nhớ đến nữa nhé.
+Nhà tôi làm thịt con bò đãi khách.
+Lễ hội kéo dài ba ngày ba đêm.
+Ba má cô dâu ngồi ở giữa.
+Năm ngoái lễ hội vui hơn.
+
+## Hàng xóm, buôn làng
+Tối nay buôn mình họp nhé.
+Họp về việc gì vậy?
+Họp bàn chuyện làm lại con đường.
+Mấy giờ họp hả bác?
+Nhà tôi ai cũng đi họp.
+Chị sang nhà tôi ăn cơm nhé.
+Cảm ơn chị, nhà tôi nấu cơm rồi.
+Nhà bên cạnh ồn quá.
+Xin lỗi, tôi không biết bác đang ngủ.
+Ai là trưởng buôn ở đây?
+Trưởng buôn là ông Y Bhăm.
+Cả buôn cùng đi dọn vệ sinh.
+Nước suối này là của cả buôn.
+Nhà ai cháy kìa, ra giúp mau!
+Mọi người xách nước ra đây!
+May quá, dập được lửa rồi.
+Chị cho nhiều thế, tôi ngại quá.
+Vườn nhà có sẵn mà, đừng ngại.
+Anh có thấy con tôi đâu không?
+Nó đang chơi ở nhà Y Phước.
+Nhà chị ấy mới sinh em bé.
+Chiều nay mình sang thăm nhé.
+Ông cụ đầu buôn mới mất.
+Tôi xin chia buồn với gia đình.
+Trạm bơm nước bị hỏng từ hôm qua.
+Đã báo cho ai sửa chưa?
+Báo rồi, mai có người đến sửa.
+Chặt cây trong rừng là bị phạt đấy.
+Hai nhà tranh nhau một miếng đất.
+Để già làng phân xử cho.
+Có chuyện gì thì cứ nói với nhau.
+Hàng xóm ở đây tốt bụng lắm.
+Trông xe giúp tôi một lát nhé.
+Tối rồi, trẻ con về nhà hết đi.
+Thanh niên trong buôn đi làm xa nhiều.
+Buôn này có khoảng hai trăm nóc nhà.
+Tối qua ai ném đá vào nhà tôi?
+Bò nhà ai ăn lúa của tôi?
+Ba nhà bên đó chung một cái giếng.
+Má con Hai có nhà không?

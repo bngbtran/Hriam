@@ -1,0 +1,121 @@
+cau	nghia_trong_cau	chu_de	tap
+Ba má anh có khoẻ không?	ba = bố; má = mẹ	Chào hỏi	kiem_tra
+Con chào tía, con mới về.	tía = bố (miền Tây Nam Bộ)	Chào hỏi	can_dich
+Dạo ni anh khoẻ không?	ni = này (miền Trung)	Chào hỏi	can_dich
+Chị đi mô về đó?	mô = đâu (miền Trung)	Chào hỏi	can_dich
+Sao dạo này anh ốm quá vậy?	ốm = gầy (miền Nam)	Chào hỏi	can_dich
+Hổm rày anh đi đâu mà tôi không thấy?	hổm rày = mấy hôm nay (miền Nam)	Chào hỏi	kiem_tra
+Tôi là con thứ ba trong nhà.	ba = số 3	Giới thiệu bản thân	can_dich
+Tôi năm nay ba mươi lăm tuổi.	năm = thời gian 12 tháng; ba = số 3	Giới thiệu bản thân	can_dich
+Nhà tôi có năm chị em gái.	năm = số 5	Giới thiệu bản thân	kiem_tra
+Ba tôi là thầy giáo.	ba = bố	Giới thiệu bản thân	can_dich
+Quê anh ở mô rứa?	mô = đâu; rứa = thế (miền Trung)	Giới thiệu bản thân	can_dich
+Tôi tên Hai, con cả trong nhà.	Hai = tên gọi con đầu lòng (miền Nam)	Giới thiệu bản thân	can_dich
+Má tôi đi chợ từ sáng sớm.	má = mẹ (miền Nam)	Gia đình	kiem_tra
+Em bé đang tập bò trên sàn.	bò = di chuyển bằng tay và đầu gối	Gia đình	can_dich
+U tôi năm nay bảy mươi tuổi.	u = mẹ (miền Bắc)	Gia đình	can_dich
+Bầm ơi, con nhớ bầm lắm.	bầm = mẹ (trung du Bắc Bộ)	Gia đình	can_dich
+Cha tôi dạy tôi đánh chiêng.	cha = bố	Gia đình	can_dich
+Bọ mạ tôi đều làm ruộng.	bọ = bố; mạ = mẹ (miền Trung)	Gia đình	kiem_tra
+Cà phê này cho ít đường thôi.	đường = đường ăn, vị ngọt	Ăn uống	kiem_tra
+Cho tôi một ly trà đá.	đá = nước đá	Ăn uống	can_dich
+Xoài này chín rồi, ngọt lắm.	chín = quả đã chín	Ăn uống	can_dich
+Cho tôi xin thêm một chén cơm.	chén = bát (miền Nam)	Ăn uống	can_dich
+Tôi thích ăn bắp luộc.	bắp = ngô (miền Nam)	Ăn uống	can_dich
+Anh lấy giùm tôi cái muỗng.	muỗng = thìa; giùm = giúp (miền Nam)	Ăn uống	kiem_tra
+Thịt chín chưa hả mẹ?	chín = đã nấu chín	Nấu ăn và việc nhà	kiem_tra
+Bỏ thêm chút đường vào nồi cá.	đường = đường ăn, vị ngọt	Nấu ăn và việc nhà	can_dich
+Nhà dơ quá, quét lại đi con.	dơ = bẩn (miền Nam)	Nấu ăn và việc nhà	can_dich
+Luộc khoai mì lâu mới mềm.	khoai mì = sắn (miền Nam)	Nấu ăn và việc nhà	can_dich
+Má kho thịt heo thơm quá.	má = mẹ; heo = lợn (miền Nam)	Nấu ăn và việc nhà	can_dich
+Rang lạc nhỏ lửa thôi kẻo cháy.	lạc = đậu phộng (miền Bắc)	Nấu ăn và việc nhà	kiem_tra
+Trái cây hôm nay mắc quá.	mắc = đắt (miền Nam)	Đi chợ, mua bán	kiem_tra
+Tôi muốn mua một cái ô.	ô = dù che mưa (miền Bắc)	Đi chợ, mua bán	can_dich
+Bán cho tôi một ký đường.	đường = đường ăn, vị ngọt	Đi chợ, mua bán	can_dich
+Thịt bò hôm nay bao nhiêu một ký?	bò = con bò	Đi chợ, mua bán	can_dich
+Má mua cho con cây viết nghe má.	má = mẹ; cây viết = cái bút (miền Nam)	Đi chợ, mua bán	can_dich
+Mấy trái bắp ni bao nhiêu tiền?	bắp = ngô; ni = này (miền Trung)	Đi chợ, mua bán	kiem_tra
+Cà phê chín đỏ cả rẫy rồi.	chín = quả đã chín	Làm rẫy	kiem_tra
+Ba tôi đang cuốc đất ngoài rẫy.	ba = bố	Làm rẫy	can_dich
+Nhà tôi trồng chín sào cà phê.	chín = số 9	Làm rẫy	can_dich
+Khoai mì năm ni được giá không?	khoai mì = sắn; năm = thời gian 12 tháng; ni = này	Làm rẫy	can_dich
+Đá nhiều quá, không cuốc được.	đá = hòn đá	Làm rẫy	can_dich
+Con đường ra rẫy lầy lội lắm.	đường = con đường để đi	Làm rẫy	kiem_tra
+Con bò đang ăn cỏ ngoài đồng.	bò = con bò	Chăn nuôi, con vật	kiem_tra
+Con kiến bò trên bàn kìa.	bò = di chuyển sát mặt đất	Chăn nuôi, con vật	can_dich
+Coi chừng con trâu đá đấy!	đá = đá bằng chân	Chăn nuôi, con vật	can_dich
+Nhà em nuôi ba con heo.	ba = số 3; heo = lợn (miền Nam)	Chăn nuôi, con vật	can_dich
+Sáng sớm má cho heo ăn.	má = mẹ; heo = lợn (miền Nam)	Chăn nuôi, con vật	can_dich
+Con sâu bò lên lá cây rồi.	bò = di chuyển sát mặt đất	Chăn nuôi, con vật	kiem_tra
+Cháu bị té xe trầy đầu gối.	té = ngã (miền Nam)	Khám bệnh, sức khoẻ	kiem_tra
+Má bên phải của cháu bị sưng.	má = bên mặt	Khám bệnh, sức khoẻ	can_dich
+Má cháu bị bệnh, phải nằm viện.	má = mẹ; bệnh = ốm (miền Nam)	Khám bệnh, sức khoẻ	can_dich
+Bác bị tiểu đường, đừng ăn ngọt.	đường = đường ăn, trong tên bệnh "tiểu đường"	Khám bệnh, sức khoẻ	can_dich
+Chân đau nên tôi phải đi chậm.	chân = bàn chân, cẳng chân	Khám bệnh, sức khoẻ	can_dich
+Răng em đau quá, không nhai được.	răng = răng trong miệng	Khám bệnh, sức khoẻ	kiem_tra
+Thầy dặn cả lớp mang theo ô.	thầy = thầy giáo; ô = dù che mưa (miền Bắc)	Trường học	kiem_tra
+Lớp em có chín bạn nữ.	chín = số 9	Trường học	can_dich
+Giờ ra chơi các bạn đá cầu.	đá = đá bằng chân	Trường học	can_dich
+Bài ni khó quá, răng làm được?	ni = này; răng = sao (miền Trung)	Trường học	can_dich
+Năm học mới bắt đầu từ tháng chín.	năm = thời gian 12 tháng; chín = số 9	Trường học	can_dich
+Cho mình mượn cục gôm chút xíu.	cục gôm = cục tẩy (miền Nam)	Trường học	kiem_tra
+Đường đến chợ đi lối nào?	đường = con đường để đi	Hỏi đường, đi lại	kiem_tra
+Tôi bị lạc đường rồi.	đường = con đường để đi; lạc = đi nhầm đường	Hỏi đường, đi lại	can_dich
+Đường này đang sửa, đi đường khác đi.	đường = con đường để đi	Hỏi đường, đi lại	can_dich
+Chợ ở mô, chỉ giùm tôi với?	mô = đâu (miền Trung); giùm = giúp (miền Nam)	Hỏi đường, đi lại	can_dich
+Xe đò mấy giờ chạy hả chú?	xe đò = xe khách (miền Nam)	Hỏi đường, đi lại	can_dich
+Quẹo phải chỗ cây đa kia.	quẹo = rẽ (miền Nam)	Hỏi đường, đi lại	kiem_tra
+Năm ngoái tôi còn đi học.	năm = thời gian 12 tháng	Ngày giờ, hẹn gặp	can_dich
+Đợi tôi năm phút thôi.	năm = số 5	Ngày giờ, hẹn gặp	kiem_tra
+Chừ là mấy giờ rồi?	chừ = bây giờ (miền Trung)	Ngày giờ, hẹn gặp	can_dich
+Chín giờ tối mà chưa ăn cơm à?	chín = số 9	Ngày giờ, hẹn gặp	can_dich
+Bữa hổm tôi có ghé mà anh đi vắng.	bữa hổm = hôm trước (miền Nam)	Ngày giờ, hẹn gặp	can_dich
+Sang năm ba tôi sáu mươi tuổi.	năm = thời gian 12 tháng; ba = bố	Ngày giờ, hẹn gặp	can_dich
+Trời mưa, cầm ô đi con.	ô = dù che mưa (miền Bắc)	Thời tiết, mùa	kiem_tra
+Đêm nay nhiều sao quá.	sao = ngôi sao trên trời	Thời tiết, mùa	can_dich
+Sao hôm nay trời lạnh vậy?	sao = tại sao	Thời tiết, mùa	can_dich
+Trời mưa, đường trơn lắm.	đường = con đường để đi	Thời tiết, mùa	can_dich
+Đem theo cây dù kẻo mưa.	dù = ô che mưa (miền Nam)	Thời tiết, mùa	can_dich
+Răng trời mưa hoài rứa hè?	răng = sao; rứa = thế (miền Trung)	Thời tiết, mùa	kiem_tra
+Ba tháng nay tôi chưa có lương.	ba = số 3	Công việc, tiền bạc	kiem_tra
+Ba tôi làm thợ xây.	ba = bố	Công việc, tiền bạc	can_dich
+Làm chi mà cực rứa anh?	chi = gì; rứa = thế (miền Trung)	Công việc, tiền bạc	can_dich
+Tiền này xài hết tháng không?	xài = tiêu, dùng (miền Nam)	Công việc, tiền bạc	can_dich
+Anh ấy đậu xe trước công ty.	đậu = đỗ xe	Công việc, tiền bạc	can_dich
+Ông chủ kêu tôi qua đầu kia làm.	kêu = gọi, bảo; đầu = phía	Công việc, tiền bạc	kiem_tra
+Cái bàn này bằng đá, nặng lắm.	đá = hòn đá, chất liệu đá	Nhà cửa, đồ dùng	kiem_tra
+Nhà tôi có năm cái ghế.	năm = số 5	Nhà cửa, đồ dùng	can_dich
+Trên vách có con thằn lằn đang bò.	bò = di chuyển sát mặt đất	Nhà cửa, đồ dùng	can_dich
+Cái mền để ở mô rồi mạ?	mền = chăn; mô = đâu; mạ = mẹ (miền Trung)	Nhà cửa, đồ dùng	can_dich
+Cái ly bể rồi, coi chừng đứt chân.	bể = vỡ (miền Nam); chân = bàn chân	Nhà cửa, đồ dùng	can_dich
+Lấy cho má cái mùng trong tủ.	má = mẹ; mùng = màn (miền Nam)	Nhà cửa, đồ dùng	kiem_tra
+Ba gọi cho con ba lần rồi đó.	ba (đầu) = bố; ba (sau) = số 3	Điện thoại, mạng	kiem_tra
+Tháng này tiền mạng mắc quá.	mắc = đắt (miền Nam)	Điện thoại, mạng	can_dich
+Răng gọi hoài không nghe máy?	răng = sao (miền Trung)	Điện thoại, mạng	can_dich
+Đợi năm phút nữa tôi gọi lại.	năm = số 5	Điện thoại, mạng	can_dich
+Điện thoại hư rồi, xài không được.	hư = hỏng; xài = dùng (miền Nam)	Điện thoại, mạng	can_dich
+Con đang ở mô, gọi cho mạ nghe.	mô = đâu; mạ = mẹ (miền Trung)	Điện thoại, mạng	kiem_tra
+Con thương má nhất nhà.	má = mẹ (miền Nam)	Cảm xúc, ý kiến	kiem_tra
+Nó mắc cỡ nên không dám nói.	mắc cỡ = xấu hổ (miền Nam)	Cảm xúc, ý kiến	can_dich
+Nghe khen, má con bé đỏ lên.	má = bên mặt	Cảm xúc, ý kiến	can_dich
+Răng buồn rứa, kể tôi nghe coi.	răng = sao; rứa = thế (miền Trung)	Cảm xúc, ý kiến	can_dich
+Đường xa nhưng tôi vẫn thích đi.	đường = con đường để đi	Cảm xúc, ý kiến	can_dich
+Tôi thương ba tôi vất vả nhiều.	ba = bố	Cảm xúc, ý kiến	kiem_tra
+Chị lấy giùm tôi chén nước mắm.	giùm = giúp; chén = bát nhỏ (miền Nam)	Nhờ vả, từ chối	kiem_tra
+Ba ơi, chở con đi học với.	ba = bố	Nhờ vả, từ chối	can_dich
+Thôi, đừng bỏ đá vào ly tôi.	đá = nước đá	Nhờ vả, từ chối	can_dich
+Đi mô cho tôi đi với.	mô = đâu (miền Trung)	Nhờ vả, từ chối	can_dich
+Mắc công chuyện rồi, tôi không qua được.	mắc = bận, vướng (miền Nam)	Nhờ vả, từ chối	can_dich
+Chỉ đường giúp tôi ra bến xe.	đường = con đường để đi	Nhờ vả, từ chối	kiem_tra
+Cả buôn thức tới sáng, trời đầy sao.	sao = ngôi sao trên trời	Lễ hội, văn hoá	kiem_tra
+Nhà tôi làm thịt con bò đãi khách.	bò = con bò	Lễ hội, văn hoá	can_dich
+Lễ hội kéo dài ba ngày ba đêm.	ba = số 3	Lễ hội, văn hoá	can_dich
+Ba má cô dâu ngồi ở giữa.	ba = bố; má = mẹ (miền Nam)	Lễ hội, văn hoá	can_dich
+Năm ngoái lễ hội vui hơn.	năm = thời gian 12 tháng	Lễ hội, văn hoá	can_dich
+Trai làng thi đá bóng ngoài bãi.	đá = đá bằng chân	Lễ hội, văn hoá	kiem_tra
+Đường trong buôn mới được đổ bê tông.	đường = con đường để đi	Hàng xóm, buôn làng	kiem_tra
+Tối qua ai ném đá vào nhà tôi?	đá = hòn đá	Hàng xóm, buôn làng	can_dich
+Bò nhà ai ăn lúa của tôi?	bò = con bò	Hàng xóm, buôn làng	can_dich
+Ba nhà bên đó chung một cái giếng.	ba = số 3	Hàng xóm, buôn làng	can_dich
+Má con Hai có nhà không?	má = mẹ (miền Nam); Hai = tên gọi con đầu lòng	Hàng xóm, buôn làng	can_dich
+Chuyện chi mà đông người rứa?	chi = gì; rứa = thế (miền Trung)	Hàng xóm, buôn làng	kiem_tra
