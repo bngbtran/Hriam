@@ -61,7 +61,7 @@ Bộ luật, không có LLM:
 
 ## Cách đọc điểm
 
-- Máy chấm, chưa có người đọc lại bộ câu. Mỗi câu chỉ tính là đạt khi mọi mục được chấm đều đúng.
+- Máy chấm điểm. Bộ câu đã được đọc lại (người đọc: Admin). Mỗi câu chỉ tính là đạt khi mọi mục được chấm đều đúng.
 - "Nghĩa đúng" so với chữ Ê Đê trong từ điển đã duyệt. Máy dịch dùng một từ đúng khác mà từ điển không có thì bị tính sai. Nghĩa nào từ điển chưa có thì bỏ qua.
 - Điểm "Nghĩa đúng" thấp ở nhóm đồng nghĩa vì trợ lý chưa dùng bảng từ đồng nghĩa, và từ điển ghi "Con chó" nên hỏi "chó" không ra.
 - Ba mẫu câu hỏi của bộ luật được sửa sau lần chạy 20 câu đầu tiên, nên điểm của bộ luật ở nhóm này hơi lạc quan.
