@@ -116,4 +116,5 @@ Trang `/admin/imports` đưa quy trình của D8 lên web: tải file, đọc ch
 - **Xử lý tại máy chủ**, mỗi lần một file, ở tiến trình riêng (`scripts/media_import.py`). OCR và mô hình nghe chạy ở hai tiến trình nối tiếp nhau vì máy 16 GB không đủ RAM cho cả hai.
 - **Tốc độ đo trên máy phát triển (CPU):** video 1 phút, 2 slide hết khoảng 2 phút. Video 5 phút, 5 slide hết 18 phút khi máy thiếu RAM.
 - **Khác đặc tả:** tải file qua web thay cho quét thư mục; vùng có tiếng tính theo năng lượng thay cho Silero VAD; xuất CSV và ZIP thay cho XLSX. Chưa có gộp và tách mục, hoàn tác, thông tin người nói.
+- **Thử trọn luồng trên một video thật (04/12/2026):** bài đếm số `_zG_oTnxMcc`, 6 phút 35 giây, xử lý hết 8 phút 36 giây trên CPU. Tải lên, sửa, nghe, duyệt, bỏ, mở lại, xuất CSV và ZIP, xoá file đều chạy; mã kiểm trong ZIP khớp. Máy ra 30 mục. Trong 12 số trên slide, đọc đúng chữ 11, có đề xuất đoạn đọc 8 (chưa có người nghe kiểm tra), ghép đúng nghĩa 0 vì nghĩa trên slide là chữ số. Phần lớn các mục còn lại là chữ thừa từ thanh công cụ PowerPoint, hộp thoại và phần giới thiệu, người duyệt phải bỏ.
 - **Chưa đo** tỉ lệ ghép đúng và tỉ lệ tìm đúng đoạn đọc trên nhiều video.

@@ -45,6 +45,7 @@ export function AdminImports() {
   const file = useRef<HTMLInputElement>(null);
   const [picked, setPicked] = useState<File | null>(null);
   const [source, setSource] = useState("");
+  const [license, setLicense] = useState("");
   const [consent, setConsent] = useState(false);
   const q = useQuery({
     queryKey: ["imports"], queryFn: () => api.page<Import[]>("/admin/imports"),
@@ -53,11 +54,11 @@ export function AdminImports() {
   const meta = q.data?.meta as { available?: boolean; max_mb?: number; extensions?: string[] } | undefined;
   const upload = useMutation({
     mutationFn: (f: File) => {
-      const p = new URLSearchParams({ filename: f.name, source, consent: String(consent) });
+      const p = new URLSearchParams({ filename: f.name, source, license, consent: String(consent) });
       return api.upload<Import>(`/admin/imports?${p}`, new Blob([f], { type: "application/octet-stream" }));
     },
     onSuccess: (row) => {
-      setPicked(null); setSource(""); setConsent(false);
+      setPicked(null); setSource(""); setLicense(""); setConsent(false);
       if (file.current) file.current.value = "";
       void qc.invalidateQueries({ queryKey: ["imports"] });
       if (row.duplicate) nav(`/admin/imports/${row.id}`);
@@ -81,6 +82,7 @@ export function AdminImports() {
             <p className="muted small">Tối đa {meta?.max_mb ?? "…"} MB. File chỉ xử lý trên máy chủ này, không gửi đi đâu. File âm thanh không có slide nên bạn tự gõ chữ cho từng đoạn.</p>
             {tooBig && <p className="field-error">File này nặng {size(picked.size)}, quá mức cho phép.</p>}
             <label>Nguồn (không bắt buộc)<input value={source} maxLength={500} onChange={(e) => setSource(e.target.value)} placeholder="Link video hoặc tên bài giảng" /></label>
+            <label>Giấy phép (không bắt buộc)<input value={license} maxLength={120} onChange={(e) => setLicense(e.target.value)} placeholder="Ví dụ: Chủ kênh cho phép, dùng trong môn học" /></label>
             <label className="check"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> Người nói cho phép dùng giọng để huấn luyện</label>
             <div className="row"><button className="btn primary" disabled={!picked || tooBig || upload.isPending}>{upload.isPending ? "Đang tải lên…" : "Tải lên và xử lý"}</button></div>
             <ErrorBox error={upload.error} />
@@ -144,7 +146,7 @@ export function AdminImportDetail() {
     <>
       <p className="small"><Link to="/admin/imports">← Tất cả file</Link></p>
       <PageHead eyebrow="Trích dữ liệu từ file" title={d.filename}>
-        {d.duration_s ? `${clock(d.duration_s).slice(0, -3)} phút · ` : ""}{size(d.size_bytes)}{d.source && ` · Nguồn: ${d.source}`}
+        {d.duration_s ? `${clock(d.duration_s).slice(0, -3)} phút · ` : ""}{size(d.size_bytes)}{d.source && ` · Nguồn: ${d.source}`}{d.license && ` · Giấy phép: ${d.license}`}
       </PageHead>
       <div className="row wrap-row mb">
         {d.status !== "ready" && <Progress row={d} />}
