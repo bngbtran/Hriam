@@ -11,6 +11,6 @@ from .discovery import (CandidateEvidence, CandidateOccurrence, CandidatePhrase,
                         ContextCluster, LexicalCandidate)
 from .lexicon import (CorpusExample, DatasetRelease, DatasetReleaseItem, Dialect, LexicalEntry,  # noqa: F401
                       LexicalForm, LexicalSense, License, OrthographyProfile, PhraseComponent, SenseExample, Source,
-                      TranslationCorpus)
+                      TranslationCorpus, ViSynonym)
 from .media import MediaImport, MediaItem  # noqa: F401
 from .speech import AudioClip, Review, Suggestion  # noqa: F401

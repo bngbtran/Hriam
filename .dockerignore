@@ -9,6 +9,7 @@
 !scripts/ede_ctc.py
 !data/dictionary/dictionary_full.json
 !data/culture
+!data/lexicon
 **/__pycache__
 **/.env
 **/*.db*

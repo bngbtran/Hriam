@@ -202,3 +202,21 @@ class DatasetReleaseItem(IdMixin, Base):
     record_id: Mapped[uuid.UUID] = mapped_column(Uuid)
     record_version: Mapped[str] = mapped_column(String(40))
     inclusion_reason: Mapped[str] = mapped_column(String(120), default="")
+
+
+class ViSynonym(IdMixin, TimestampMixin, Base):
+    """Từ đồng nghĩa TIẾNG VIỆT, gom theo nhóm cùng nghĩa: bắp, ngô. Không chứa chữ Ê Đê; chữ Ê Đê luôn lấy từ từ điển."""
+    __tablename__ = "vi_synonyms"
+    __table_args__ = (UniqueConstraint("group_key", "word_key", name="vi_synonym_once_per_group"),)
+    group_name: Mapped[str] = mapped_column(String(60))  # từ đại diện của nhóm
+    group_key: Mapped[str] = mapped_column(String(60), index=True)
+    word: Mapped[str] = mapped_column(String(60))
+    word_key: Mapped[str] = mapped_column(String(60), index=True)  # một từ có thể ở nhiều nhóm: "ốm" là bệnh, là gầy
+    region: Mapped[str] = mapped_column(String(60))  # Bắc, Trung, Nam, Tây Nguyên, chung, cũ; nhiều vùng thì cách nhau dấu phẩy
+    usage: Mapped[str] = mapped_column(Enum("always", "depends", name="synonym_usage", native_enum=False))
+    other_meaning: Mapped[str | None] = mapped_column(Text)  # nghĩa khác phải phân biệt, khi usage = depends
+    note: Mapped[str | None] = mapped_column(Text)
+    source: Mapped[str] = mapped_column(String(255))
+    status: Mapped[str] = mapped_column(Enum("pending", "approved", "rejected", name="synonym_status", native_enum=False),
+                                        default="pending", index=True)
+    reviewed_by: Mapped[str | None] = mapped_column(String(120))  # tên người duyệt, có thể không có tài khoản
