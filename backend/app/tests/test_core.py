@@ -556,6 +556,11 @@ def test_cultural_archive_access_tiers(client):
     assert item_res.status_code == 201
     item_id = item_res.json()["data"]["id"]
 
+    # Bài chưa duyệt thì người khác không mở được
+    assert client.get(f"/api/v1/culture/items/{item_id}").status_code == 404
+    assert client.post(f"/api/v1/culture/items/{item_id}/review", headers=expert["headers"],
+                       json={"approve": True, "decision_note": "Duyệt xuất bản."}).status_code == 200
+
     # Khách chưa đăng nhập không đọc được nội dung community
     guest_view = client.get(f"/api/v1/culture/items/{item_id}")
     assert "hạn chế" in guest_view.json()["data"]["content_ede"]

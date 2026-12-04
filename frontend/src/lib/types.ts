@@ -101,6 +101,7 @@ export interface CulturalItem {
   id: string; title: string; category: string; category_label: string; summary: string | null;
   storyteller_or_author: string | null; region: string | null; access_tier: "public" | "community" | "restricted" | "private";
   status: string; content_ede?: string; content_vi?: string; source_ref?: string | null;
+  sources?: { title: string; publisher: string; url?: string }[];
   consent_flags?: Record<string, boolean>; created_at: string; updated_at: string; is_author?: boolean;
 }
 

@@ -1,8 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { EdeKeyboard } from "../../components/EdeKeyboard";
-import { Badge, Empty, ErrorBox, PageHead, Spinner, fmtDate } from "../../components/ui";
+import { Badge, Empty, ErrorBox, LoadMore, PageHead, Spinner, fmtDate } from "../../components/ui";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import type { CulturalItem } from "../../lib/types";
@@ -14,7 +14,9 @@ const CATEGORIES = [
   { id: "proverb_idiom", label: "Tục ngữ / thành ngữ" },
   { id: "history", label: "Tư liệu lịch sử" },
   { id: "custom", label: "Phong tục / nghi lễ" },
+  { id: "daily_life", label: "Đời sống, nghề, nhạc cụ" },
   { id: "term", label: "Thuật ngữ văn hoá" },
+  { id: "other", label: "Khác" },
 ];
 
 const TIERS = [
@@ -32,8 +34,31 @@ const TIER_DESCRIPTIONS: Record<string, string> = {
   private: "Lưu trữ bản nháp của cá nhân, chưa công bố ra bên ngoài.",
 };
 
+/** Bài viết biên soạn: đoạn văn và danh sách, câu tiếng Ê Đê cuối bài, nguồn tham khảo. */
+function Article({ item }: { item: CulturalItem }) {
+  return (
+    <div className="article">
+      {item.content_vi?.split("\n\n").map((block, i) => {
+        const lines = block.split("\n");
+        if (lines.every((l) => l.startsWith("- "))) return <ul key={i}>{lines.map((l) => <li key={l}>{l.slice(2)}</li>)}</ul>;
+        if (lines.every((l) => /^\d+\. /.test(l))) return <ol key={i}>{lines.map((l) => <li key={l}>{l.replace(/^\d+\. /, "")}</li>)}</ol>;
+        return <p key={i}>{block}</p>;
+      })}
+      <blockquote lang="rad">{item.content_ede}</blockquote>
+      <h4>Nguồn</h4>
+      <ul className="small">
+        {item.sources?.map((s) => (
+          <li key={s.title}>
+            {s.url ? <a href={s.url} target="_blank" rel="noreferrer">{s.title}</a> : s.title}. {s.publisher}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function CulturePage() {
-  const { user, can } = useAuth();
+  const { user, ready, can } = useAuth();
   const qc = useQueryClient();
   const [q, setQ] = useState("");
   const [category, setCategory] = useState("");
@@ -54,18 +79,23 @@ export function CulturePage() {
   const [consentResearch, setConsentResearch] = useState(true);
   const [reviewNote, setReviewNote] = useState("");
 
-  const itemsQuery = useQuery({
-    queryKey: ["culture-items", category, tier, q],
-    queryFn: () =>
+  const itemsQuery = useInfiniteQuery({
+    queryKey: ["culture-items", user?.id, category, tier, q],
+    enabled: ready, // chờ khôi phục đăng nhập, nếu không người duyệt chỉ thấy danh sách của khách
+    queryFn: ({ pageParam }) =>
       api.page<CulturalItem[]>("/culture/items", {
         category: category || undefined,
         access_tier: tier || undefined,
         q: q.trim() || undefined,
+        cursor: pageParam,
       }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => last.meta.next_cursor ?? undefined,
   });
+  const items = itemsQuery.data?.pages.flatMap((p) => p.data) ?? [];
 
   const detailQuery = useQuery({
-    queryKey: ["culture-item", selectedItem?.id],
+    queryKey: ["culture-item", selectedItem?.id, user?.id],
     queryFn: () => api.get<CulturalItem>(`/culture/items/${selectedItem?.id}`),
     enabled: !!selectedItem?.id,
   });
@@ -164,17 +194,18 @@ export function CulturePage() {
       </div>
 
       {/* Danh sách tư liệu */}
-      {itemsQuery.isLoading ? (
+      {itemsQuery.isPending ? (
         <Spinner label="Đang tải kho tư liệu văn hoá…" />
       ) : itemsQuery.error ? (
         <ErrorBox error={itemsQuery.error} />
-      ) : !itemsQuery.data?.data.length ? (
+      ) : !items.length ? (
         <Empty motif="qua-tram">
           <p>Không tìm thấy tư liệu nào phù hợp với bộ lọc hiện tại.</p>
         </Empty>
       ) : (
+        <>
         <div className="grid two-col" style={{ gap: "1rem" }}>
-          {itemsQuery.data.data.map((item) => (
+          {items.map((item) => (
             <div
               key={item.id}
               className="card clickable hover-card"
@@ -184,6 +215,7 @@ export function CulturePage() {
               <div>
                 <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start", marginBottom: "0.5rem" }}>
                   <span className="badge muted">{item.category_label}</span>
+                  {item.status !== "published" && <Badge status={item.status} />}
                   <span className={`badge ${item.access_tier === "public" ? "ok" : item.access_tier === "community" ? "info" : "warn"}`}>
                     {item.access_tier.toUpperCase()}
                   </span>
@@ -192,12 +224,14 @@ export function CulturePage() {
                 {item.summary && <p className="muted small" style={{ margin: "0.5rem 0" }}>{item.summary}</p>}
               </div>
               <div className="row small muted" style={{ justifyContent: "space-between", marginTop: "1rem", borderTop: "1px solid var(--border)", paddingTop: "0.5rem" }}>
-                <span>{item.storyteller_or_author ? `Người kể: ${item.storyteller_or_author}` : "Khuyết danh"}</span>
+                <span>{item.sources?.length ? item.storyteller_or_author : item.storyteller_or_author ? `Người kể: ${item.storyteller_or_author}` : "Khuyết danh"}</span>
                 <span>{item.region || fmtDate(item.created_at)}</span>
               </div>
             </div>
           ))}
         </div>
+        <LoadMore hasMore={itemsQuery.hasNextPage} onClick={() => itemsQuery.fetchNextPage()} loading={itemsQuery.isFetchingNextPage} />
+        </>
       )}
 
       {/* Modal Chi tiết Tư liệu / Song ngữ */}
@@ -210,7 +244,7 @@ export function CulturePage() {
             </div>
             <h2>{activeItem?.title}</h2>
             <div className="row small muted" style={{ gap: "1rem", marginBottom: "1rem" }}>
-              {activeItem?.storyteller_or_author && <span><b>Người kể:</b> {activeItem.storyteller_or_author}</span>}
+              {activeItem?.storyteller_or_author && <span><b>{activeItem.sources?.length ? "Tác giả" : "Người kể"}:</b> {activeItem.storyteller_or_author}</span>}
               {activeItem?.region && <span><b>Địa phương:</b> {activeItem.region}</span>}
               <span><b>Cấp quyền:</b> <Badge status={activeItem?.access_tier ?? "public"} /></span>
               <span><b>Trạng thái:</b> <Badge status={activeItem?.status ?? "published"} /></span>
@@ -224,10 +258,12 @@ export function CulturePage() {
 
             {detailQuery.isLoading ? (
               <Spinner label="Đang tải nội dung văn bản…" />
+            ) : activeItem?.sources?.length ? (
+              <Article item={activeItem} />
             ) : activeItem?.content_ede || activeItem?.content_vi ? (
               <div className="two-col" style={{ gap: "1.5rem", marginTop: "1rem" }}>
                 <div>
-                  <h4 style={{ color: "var(--primary)" }}>Tiếng Ê Đê (Kleĉ Êđê)</h4>
+                  <h4 style={{ color: "var(--primary)" }}>Tiếng Ê Đê (Klei Êđê)</h4>
                   <div
                     className="box"
                     style={{ background: "var(--surface-sunken)", padding: "1rem", borderRadius: "8px", whiteSpace: "pre-wrap", lineHeight: "1.6" }}
@@ -256,12 +292,16 @@ export function CulturePage() {
             {can("culture.review") && activeItem?.status === "pending_review" && (
               <div className="card mt" style={{ background: "var(--surface-sunken)" }}>
                 <h4>Kiểm duyệt tư liệu này</h4>
+                {activeItem.consent_flags?.can_hoi_ban_ngu && (
+                  <p className="alert warn">Bài nói về nghi lễ. Hãy hỏi người bản ngữ trước khi duyệt và ghi tên người đã hỏi vào ghi chú.</p>
+                )}
                 <textarea
                   rows={2}
                   placeholder="Ghi chú thẩm định hoặc lý do..."
                   value={reviewNote}
                   onChange={(e) => setReviewNote(e.target.value)}
                 />
+                <ErrorBox error={reviewMutation.error} />
                 <div className="row mt">
                   <button
                     className="btn primary"

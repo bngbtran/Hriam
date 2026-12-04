@@ -12,7 +12,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ..core.db import Base, IdMixin, TimestampMixin
 
-CULTURE_CATEGORIES = ("story", "song", "proverb_idiom", "history", "custom", "term", "other")
+CULTURE_CATEGORIES = ("story", "song", "proverb_idiom", "history", "custom", "daily_life", "term", "other")
 ACCESS_TIERS = ("public", "community", "restricted", "private")
 CULTURE_STATUS = ("draft", "pending_review", "published", "rejected")
 
@@ -34,6 +34,8 @@ class CulturalItem(IdMixin, TimestampMixin, Base):
     )
     license_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("licenses.id"))
     source_ref: Mapped[str | None] = mapped_column(String(200))
+    # nguồn tham khảo của bài viết: [{title, publisher, url}]
+    sources: Mapped[list | None] = mapped_column(JSON, default=list)
     status: Mapped[str] = mapped_column(
         Enum(*CULTURE_STATUS, name="cultural_item_status", native_enum=False), default="published", index=True
     )

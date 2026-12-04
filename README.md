@@ -98,6 +98,7 @@ cd backend && python -m pytest app/tests
 
 - Lần đầu dùng giọng đọc, nhận dạng giọng nói hoặc trích video, máy tự tải thêm mô hình có sẵn từ Internet nên sẽ chậm.
 - Mẫu giọng người thật (`data/speech/tts/clips`) không nằm trong git. Thiếu thì web đọc bằng giọng máy. Có thư mục này thì chạy `python -m app.cli import-clips` trong `backend/`.
+- Bài viết văn hoá nằm trong `data/culture/`. Chạy `python -m app.cli import-culture` trong `backend/` để đưa vào trang Văn hoá ở trạng thái chờ duyệt; người có vai trò `language_expert` hoặc `admin` mở từng bài để duyệt.
 - Trợ lý dùng LLM khi có `GEMINI_API_KEY` trong `backend/.env`. Không có thì trả lời theo luật.
 - Dịch máy dùng `models/ede2vi` và `models/vi2ede`; thiếu mô hình thì trả bản ghép nghĩa kèm nhãn "Cần xem lại".
 - Câu khớp nguyên văn với ví dụ trong từ điển được trả luôn, nhãn "Ví dụ trong từ điển" (chưa chuyên gia xác minh).

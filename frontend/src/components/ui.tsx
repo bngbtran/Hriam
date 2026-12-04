@@ -36,7 +36,7 @@ const STATUS: Record<string, [string, string]> = {
   pending_moderation: ["Đang kiểm tra", "warn"], pending_human_review: ["Chờ người duyệt", "warn"],
   published: ["Đã đăng", "ok"], rejected: ["Bị từ chối", "bad"], removed: ["Đã gỡ", "bad"],
   // Đóng góp, khiếu nại
-  pending: ["Chờ duyệt", "warn"], in_review: ["Đang duyệt", "warn"], approved: ["Đã duyệt", "ok"],
+  pending: ["Chờ duyệt", "warn"], pending_review: ["Chờ duyệt", "warn"], in_review: ["Đang duyệt", "warn"], approved: ["Đã duyệt", "ok"],
   withdrawn: ["Đã rút", "muted"], purged: ["Đã xoá", "muted"], accepted: ["Chấp nhận", "ok"],
   // Tài khoản
   active: ["Hoạt động", "ok"], permanently_banned: ["Bị khoá", "bad"], suspended: ["Tạm khoá", "bad"],

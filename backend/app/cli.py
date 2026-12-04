@@ -7,6 +7,7 @@
     python -m app.cli grant --username lan --role language_expert
     python -m app.cli import-clips                # nhập clip giọng nói chờ duyệt (data/speech/tts/manifest.jsonl)
     python -m app.cli import-pairs                # nhập cặp chữ Ê Đê - Việt trên slide vào hàng chờ duyệt từ điển
+    python -m app.cli import-culture              # nhập bài viết văn hoá (data/culture) vào hàng chờ duyệt
     python -m app.cli export-clips                # xuất clip đã duyệt để train TTS
     python -m app.cli setup                       # migrate + seed + import-dictionary
 """
@@ -50,8 +51,9 @@ def import_dictionary() -> None:
 
 
 def clip_command(name: str) -> None:
-    from .services import clips, suggestions
-    run = {"import-clips": clips.import_manifest, "export-clips": clips.export_dataset, "import-pairs": suggestions.import_pairs}
+    from .services import clips, culture_articles, suggestions
+    run = {"import-clips": clips.import_manifest, "export-clips": clips.export_dataset, "import-pairs": suggestions.import_pairs,
+           "import-culture": culture_articles.import_articles}
     with SessionLocal() as db:
         report = run[name](db)
         db.commit()
@@ -88,7 +90,8 @@ def grant(username: str, role: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="cmd", required=True)
-    for name in ("migrate", "seed", "import-dictionary", "import-clips", "import-pairs", "export-clips", "setup"):
+    for name in ("migrate", "seed", "import-dictionary", "import-clips", "import-pairs", "import-culture",
+                 "export-clips", "setup"):
         sub.add_parser(name)
     p = sub.add_parser("create-admin")
     p.add_argument("--username", required=True)
@@ -98,7 +101,7 @@ def main() -> None:
     p.add_argument("--role", required=True,
                    choices=["user", "trusted_contributor", "language_expert", "moderator", "admin"])
     args = parser.parse_args()
-    if args.cmd in ("import-clips", "import-pairs", "export-clips"):
+    if args.cmd in ("import-clips", "import-pairs", "import-culture", "export-clips"):
         clip_command(args.cmd)
     if args.cmd in ("migrate", "setup"):
         migrate()

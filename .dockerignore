@@ -8,6 +8,7 @@
 !scripts/ede_tts.py
 !scripts/ede_ctc.py
 !data/dictionary/dictionary_full.json
+!data/culture
 **/__pycache__
 **/.env
 **/*.db*

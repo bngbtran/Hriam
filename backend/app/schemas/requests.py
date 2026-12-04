@@ -186,7 +186,7 @@ class TurnIn(BaseModel):
 
 class CulturalItemIn(BaseModel):
     title: str = Field(min_length=2, max_length=255)
-    category: Literal["story", "song", "proverb_idiom", "history", "custom", "term", "other"] = "story"
+    category: Literal["story", "song", "proverb_idiom", "history", "custom", "daily_life", "term", "other"] = "story"
     content_ede: str = Field(min_length=1, max_length=50000)
     content_vi: str = Field(min_length=1, max_length=50000)
     summary: str | None = Field(default=None, max_length=2000)

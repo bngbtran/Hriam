@@ -24,6 +24,7 @@ CATEGORY_NAMES = {
     "proverb_idiom": "Tục ngữ / thành ngữ",
     "history": "Tư liệu lịch sử",
     "custom": "Phong tục / nghi lễ",
+    "daily_life": "Đời sống, nghề, nhạc cụ",
     "term": "Thuật ngữ văn hoá",
     "other": "Khác",
 }
@@ -64,6 +65,7 @@ def item_view(item: CulturalItem, current_user: User | None = None) -> dict:
         data["content_ede"] = item.content_ede
         data["content_vi"] = item.content_vi
         data["source_ref"] = item.source_ref
+        data["sources"] = item.sources or []
         data["consent_flags"] = item.consent_flags
     else:
         data["content_ede"] = "(Nội dung thuộc cấp quyền hạn chế, bạn chưa đủ quyền truy cập)"
@@ -80,10 +82,13 @@ def list_items(
     is_admin = bool(current_user and "admin" in current_user.role_names)
 
     stmt = select(CulturalItem)
-    # Lọc trạng thái published (trừ khi là admin hoặc tác giả)
+    # Lọc trạng thái published (trừ admin, tác giả và người có quyền duyệt)
     if not is_admin:
         if current_user:
-            stmt = stmt.where(or_(CulturalItem.status == "published", CulturalItem.submitted_by == current_user.id))
+            visible = [CulturalItem.status == "published", CulturalItem.submitted_by == current_user.id]
+            if "culture.review" in perms:
+                visible.append(CulturalItem.status == "pending_review")
+            stmt = stmt.where(or_(*visible))
         else:
             stmt = stmt.where(CulturalItem.status == "published")
 
@@ -116,13 +121,18 @@ def list_items(
             CulturalItem.content_vi.ilike(kw),
         ))
 
-    return stmt.order_by(CulturalItem.created_at.desc())
+    return stmt.order_by(CulturalItem.created_at.desc(), CulturalItem.id)
 
 
 def get_item(db: Session, item_id: uuid.UUID, current_user: User | None = None) -> CulturalItem:
     item = db.get(CulturalItem, item_id)
     if not item:
         raise not_found()
+    if item.status != "published":  # bài chưa duyệt chỉ tác giả và người duyệt xem được
+        is_author = current_user and item.submitted_by == current_user.id
+        if not (is_author or (current_user and ("admin" in current_user.role_names
+                                                or "culture.review" in permissions_of(current_user)))):
+            raise not_found()
     return item
 
 
@@ -144,6 +154,8 @@ def create_item(db: Session, user: User, data: dict) -> CulturalItem:
         storyteller_or_author=data.get("storyteller_or_author"),
         region=data.get("region"),
         access_tier=data.get("access_tier", "public"),
+        license_id=data.get("license_id"),
+        source_ref=data.get("source_ref"),
         status=status,
         consent_flags=data.get("consent_flags", {}),
         submitted_by=user.id,

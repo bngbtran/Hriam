@@ -18,6 +18,7 @@ COPY backend backend
 COPY config config
 COPY scripts/translate.py scripts/ede_tts.py scripts/ede_ctc.py scripts/
 COPY data/dictionary/dictionary_full.json data/dictionary/
+COPY data/culture data/culture
 COPY --from=web /web/dist frontend/dist
 USER app
 WORKDIR /app/backend
