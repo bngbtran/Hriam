@@ -100,6 +100,7 @@ cd backend && python -m pytest app/tests
 - Mẫu giọng người thật (`data/speech/tts/clips`) không nằm trong git. Thiếu thì web đọc bằng giọng máy. Có thư mục này thì chạy `python -m app.cli import-clips` trong `backend/`.
 - Bài viết văn hoá nằm trong `data/culture/`. Chạy `python -m app.cli import-culture` trong `backend/` để đưa vào trang Văn hoá ở trạng thái chờ duyệt; người có vai trò `language_expert` hoặc `admin` mở từng bài để duyệt.
 - Từ đồng nghĩa tiếng Việt nằm trong `data/lexicon/dong_nghia.csv`. Sửa file rồi chạy `python -m app.cli import-synonyms` trong `backend/`, chạy lại không bị trùng.
+- Chấm trợ lý: `python scripts/assistant_eval.py --model gemini`. Kết quả gần nhất: [docs/kiem_tra_tro_ly.md](docs/kiem_tra_tro_ly.md).
 - Trợ lý dùng LLM khi có `GEMINI_API_KEY` trong `backend/.env`. Không có thì trả lời theo luật.
 - Dịch máy dùng `models/ede2vi` và `models/vi2ede`; thiếu mô hình thì trả bản ghép nghĩa kèm nhãn "Cần xem lại".
 - Câu khớp nguyên văn với ví dụ trong từ điển được trả luôn, nhãn "Ví dụ trong từ điển" (chưa chuyên gia xác minh).

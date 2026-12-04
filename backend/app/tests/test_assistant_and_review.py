@@ -96,11 +96,33 @@ def test_llm_router_and_general_answer(client, fake_llm):
     assert (d["route"], d["router"], d["answer"]) == ("general", "llm-v2", "Chào bạn, mình giúp bạn tra từ.")
 
 
+@pytest.mark.parametrize("copied", ["êsêi", "êsel"])
+def test_ede_word_miscopied_by_the_llm_is_taken_from_the_question(client, fake_llm, copied):
+    fake_llm.replies = [json.dumps({"route": "practice", "term": copied, "source": "ede"})]
+    d = ask(client, "luyện đọc từ êsei")
+    assert d["route"] == "practice" and d["speak"] == "Êsei"
+
+
+def test_as_typed_keeps_words_that_are_already_right():
+    assert agent.as_typed("ƀŏng êsêi", ["dịch giúp ƀŏng êsei"]) == "ƀŏng êsei"
+    assert agent.as_typed("ba", ["bà ơi, ba nghĩa là gì"]) == "ba"
+    assert agent.as_typed("êsêi", ["đọc từ đó", "Êsei (Cơm)"]) == "Êsei"
+    assert agent.as_typed("adŭ", ["không có từ nào giống"]) == "adŭ"
+
+
 @pytest.mark.parametrize("invented", ["Từ đó là “Hriăm mơ̆ng”.", "Bạn nói Kbrang nhé.", "Trong tiếng Ê Đê là êsei."])
 def test_guardrail_blocks_invented_ede_words(client, fake_llm, invented):
     fake_llm.replies = ['{"route": "general", "term": ""}', invented]
     d = ask(client, "chào bạn nhé")
     assert d["answer"] == guardrails.SAFE_ANSWER and d["speak"] is None
+
+
+def test_word_claimed_by_the_user_is_not_confirmed(client, fake_llm):
+    fake_llm.replies = ['{"route": "general", "term": ""}', "Đúng rồi, komputo là máy tính trong tiếng Ê Đê!"]
+    d = ask(client, "mình nghe nói máy tính tiếng Ê Đê là komputo, đúng không")
+    assert d["answer"] == guardrails.SAFE_ANSWER
+    fake_llm.replies = ['{"route": "general", "term": ""}', "Chào Smith, rất vui được gặp bạn!"]
+    assert "Smith" in ask(client, "mình tên Smith")["answer"]
 
 
 def test_llm_failure_falls_back_to_rules(client, fake_llm):
@@ -112,6 +134,15 @@ def test_llm_failure_falls_back_to_rules(client, fake_llm):
 def test_llm_cannot_pick_an_unknown_route(client, fake_llm):
     fake_llm.replies = ['{"route": "delete_everything", "term": "x"}']
     assert ask(client, "cơm tiếng Ê Đê là gì?")["router"] == "rules-v2"
+
+
+@pytest.mark.parametrize("question, want", [
+    ("phát âm giúp mình từ mặt trời", ("pronounce", "mặt trời")),
+    ("cho mình nghe từ hoa trong tiếng Ê Đê", ("pronounce", "hoa")),
+    ("bạn làm được những gì", ("general", "")),
+])
+def test_rules_understand_common_questions(question, want):
+    assert agent.route_by_rules(question) == want
 
 
 def test_trace_is_stored_and_feedback_is_scored(client):
