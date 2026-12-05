@@ -175,7 +175,7 @@ def dictionary_lookup(db: Session, term: str, source: str = "") -> list[dict]:
         if item["status"] == "verified":
             found.setdefault((item["entry_id"], item["text"]), {"ede": item["form"], "vi": item["text"], "entry_id": item["entry_id"]})
     if not found and source != "ede":
-        for item in term_index.vi.get(key, []):
+        for item in term_index.vi_hits(key):
             if item["status"] == "verified":
                 found.setdefault((item["entry_id"], item["form"]), {"ede": item["text"], "vi": item["form"], "entry_id": item["entry_id"]})
     if not found:  # câu ví dụ đã duyệt khớp nguyên văn

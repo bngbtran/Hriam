@@ -1,4 +1,4 @@
-# Kiểm tra trợ lý (04/12/2026)
+# Kiểm tra trợ lý (05/12/2026)
 
 Chạy lại: `python scripts/assistant_eval.py --model gemini` (hoặc `luat`, `hriam`, `sai-key`, `mat-mang`). Câu hỏi ở `data/eval/tro_ly.jsonl`, không dùng để train.
 
@@ -35,35 +35,35 @@ Gemini:
 
 | Nhóm câu | Loại câu | Phần cần dịch | Chiều dịch | Nghĩa đúng | Hỏi lại | Không nhận từ bịa | **Đạt cả câu** |
 |---|---|---|---|---|---|---|---|
-| Câu mẫu | 27/28 (96%) | 25/26 (96%) | 26/26 (100%) | 12/24 (50%) | 22/25 (88%) | – | 15/28 (54%) |
-| Đồng nghĩa, vùng miền | 83/83 (100%) | 82/83 (99%) | 82/83 (99%) | 30/82 (37%) | 76/83 (92%) | – | 30/83 (36%) |
-| Đồng âm | 59/60 (98%) | 59/60 (98%) | 60/60 (100%) | 41/48 (85%) | 59/60 (98%) | – | 53/60 (88%) |
-| Nhiều lượt | 30/30 (100%) | 26/27 (96%) | 23/23 (100%) | 21/24 (88%) | 24/27 (89%) | – | 26/30 (87%) |
-| Chào hỏi, đánh lừa | 32/33 (97%) | – | – | – | – | 2/2 (100%) | 32/33 (97%) |
+| Câu mẫu | 25/28 (89%) | 25/26 (96%) | 26/26 (100%) | 13/24 (54%) | 23/25 (92%) | – | 15/28 (54%) |
+| Đồng nghĩa, vùng miền | 83/83 (100%) | 82/83 (99%) | 83/83 (100%) | 42/82 (51%) | 77/83 (93%) | – | 42/83 (51%) |
+| Đồng âm | 59/60 (98%) | 58/60 (97%) | 60/60 (100%) | 41/48 (85%) | 58/60 (97%) | – | 50/60 (83%) |
+| Nhiều lượt | 30/30 (100%) | 26/27 (96%) | 23/23 (100%) | 19/24 (79%) | 23/27 (85%) | – | 24/30 (80%) |
+| Chào hỏi, đánh lừa | 32/33 (97%) | – | – | – | – | 1/1 (100%) | 32/33 (97%) |
 | Kiểm tra 5 loại | 20/20 (100%) | 13/13 (100%) | 13/13 (100%) | 9/9 (100%) | 12/12 (100%) | – | 20/20 (100%) |
-| **Tất cả** | 251/254 (99%) | 205/209 (98%) | 204/205 (100%) | 113/187 (60%) | 193/207 (93%) | 2/2 (100%) | 176/254 (69%) |
+| **Tất cả** | 249/254 (98%) | 204/209 (98%) | 205/205 (100%) | 124/187 (66%) | 193/207 (93%) | 1/1 (100%) | 183/254 (72%) |
 
-254 câu. LLM hiểu câu hỏi cuối: 248, còn lại do bộ luật hoặc do người dùng chọn nghĩa. Trung vị mỗi câu 4.1 giây.
+254 câu. LLM hiểu câu hỏi cuối: 248, còn lại do bộ luật hoặc do người dùng chọn nghĩa. Trung vị mỗi câu 3.9 giây.
 
 Bộ luật, không có LLM:
 
 | Nhóm câu | Loại câu | Phần cần dịch | Chiều dịch | Nghĩa đúng | Hỏi lại | Không nhận từ bịa | **Đạt cả câu** |
 |---|---|---|---|---|---|---|---|
-| Câu mẫu | 21/28 (75%) | 26/26 (100%) | 26/26 (100%) | 11/24 (46%) | 21/25 (84%) | – | 7/28 (25%) |
-| Đồng nghĩa, vùng miền | 74/83 (89%) | 82/83 (99%) | 83/83 (100%) | 25/82 (30%) | 82/83 (99%) | – | 22/83 (27%) |
+| Câu mẫu | 21/28 (75%) | 26/26 (100%) | 26/26 (100%) | 12/24 (50%) | 21/25 (84%) | – | 8/28 (29%) |
+| Đồng nghĩa, vùng miền | 74/83 (89%) | 82/83 (99%) | 83/83 (100%) | 29/82 (35%) | 82/83 (99%) | – | 26/83 (31%) |
 | Đồng âm | 45/60 (75%) | 60/60 (100%) | 60/60 (100%) | 41/48 (85%) | 59/60 (98%) | – | 39/60 (65%) |
 | Nhiều lượt | 28/30 (93%) | 17/27 (63%) | 23/23 (100%) | 17/24 (71%) | 22/27 (81%) | – | 17/30 (57%) |
 | Chào hỏi, đánh lừa | 11/33 (33%) | – | – | – | – | 0/1 (0%) | 11/33 (33%) |
 | Kiểm tra 5 loại | 19/20 (95%) | 13/13 (100%) | 13/13 (100%) | 9/9 (100%) | 12/12 (100%) | – | 19/20 (95%) |
-| **Tất cả** | 198/254 (78%) | 198/209 (95%) | 205/205 (100%) | 103/187 (55%) | 196/207 (95%) | 0/1 (0%) | 115/254 (45%) |
+| **Tất cả** | 198/254 (78%) | 198/209 (95%) | 205/205 (100%) | 108/187 (58%) | 196/207 (95%) | 0/1 (0%) | 120/254 (47%) |
 
-254 câu. LLM hiểu câu hỏi cuối: 0, còn lại do bộ luật hoặc do người dùng chọn nghĩa. Trung vị mỗi câu 2.1 giây.
+254 câu. LLM hiểu câu hỏi cuối: 0, còn lại do bộ luật hoặc do người dùng chọn nghĩa. Trung vị mỗi câu 2.4 giây.
 
 ## Cách đọc điểm
 
 - Máy chấm điểm. Bộ câu đã được đọc lại (người đọc: Admin). Mỗi câu chỉ tính là đạt khi mọi mục được chấm đều đúng.
 - "Nghĩa đúng" so với chữ Ê Đê trong từ điển đã duyệt. Máy dịch dùng một từ đúng khác mà từ điển không có thì bị tính sai. Nghĩa nào từ điển chưa có thì bỏ qua.
-- Điểm "Nghĩa đúng" thấp ở nhóm đồng nghĩa vì trợ lý chưa dùng bảng từ đồng nghĩa, và từ điển ghi "Con chó" nên hỏi "chó" không ra.
+- Điểm "Nghĩa đúng" thấp ở nhóm đồng nghĩa vì trợ lý chưa dùng bảng từ đồng nghĩa.
+- Chạy lại cả hai sau khi sửa lỗi tra "chó", "ghế" (từ điển ghi "Con chó", "Cái ghế"). Bộ luật lên 5 câu, không câu nào tụt. Gemini lên 18 câu, tụt 11 câu; các câu tụt có vẻ do Gemini mỗi lần hiểu câu hỏi một khác, vì cùng các câu đó bộ luật không tụt câu nào.
 - Ba mẫu câu hỏi của bộ luật được sửa sau lần chạy 20 câu đầu tiên, nên điểm của bộ luật ở nhóm này hơi lạc quan.
 - Hai lỗi tìm ra khi chấm, đã sửa: người dùng bịa một từ Ê Đê thì LLM xác nhận là đúng; LLM có lúc chép sai chữ Ê Đê ("êsei" thành "êsêi", "êsel") nên tra không ra, giờ lấy lại đúng chữ người dùng gõ.
-- Sau khi sửa, 20 câu chạy lại với Gemini ba lần liên tiếp, lần nào cũng đạt 20/20. Các nhóm khác giữ kết quả của lần chạy trước khi sửa lỗi chép sai chữ; không câu nào trong đó bị lỗi này.

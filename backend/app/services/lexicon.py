@@ -13,6 +13,17 @@ from ..models import CorpusExample, LexicalEntry, LexicalForm, LexicalSense, Sou
 
 MAX_NGRAM = 4
 PAREN = re.compile(r"\([^)]*\)")
+# Từ điển ghi "Con chó", "Cái ghế": hỏi "chó", "ghế" cũng phải ra. Không bỏ "sự", "người", "đồ" vì đổi nghĩa.
+CLASSIFIERS = ("con", "cái", "cây", "quả", "củ", "chiếc")
+# đã đọc cả 154 mục có loại từ: bỏ loại từ ở các mục này thì thành từ khác nghĩa ("con trai" -> "trai", "cây cối" -> "cối")
+KEEP_WHOLE = {"con cưng", "con dâu", "con giời", "con gái", "con trai", "con ngươi", "con xì", "cái gì", "cái đó",
+              "cây cối", "củ cải"}
+
+
+def without_classifier(key: str) -> str:
+    """ "con chó" -> "chó"; trả "" khi không mở đầu bằng loại từ hoặc bỏ đi thì sai nghĩa."""
+    head, _, rest = key.partition(" ")
+    return rest if head in CLASSIFIERS and rest and key not in KEEP_WHOLE else ""
 
 
 class _TermIndex:
@@ -25,6 +36,10 @@ class _TermIndex:
         self.ede: dict[str, list[dict]] = {}
         self.vi: dict[str, list[dict]] = {}
         self.examples: list[tuple[str, str, str, str, str]] = []  # (ede_key, vi_key, ede, vi, status)
+
+    def vi_hits(self, key: str) -> list[dict]:
+        """Mục khớp nghĩa tiếng Việt; "con lợn" mà từ điển chỉ ghi "lợn" thì trả mục "lợn"."""
+        return self.vi.get(key) or self.vi.get(without_classifier(key)) or []
 
     def invalidate(self) -> None:
         self.version += 1
@@ -52,6 +67,10 @@ class _TermIndex:
                     key = search_key(part.strip(" .:"))
                     if key and len(key.split()) <= MAX_NGRAM:
                         vi[key].append({**item, "text": canonical, "form": definition})
+            for key in [k for k in vi if without_classifier(k)]:
+                # để sau nghĩa vốn có: "chăn" vẫn là chăn bò trước, rồi mới tới "cái chăn"
+                have = {it["entry_id"] for it in vi.get(without_classifier(key), [])}
+                vi[without_classifier(key)].extend({**it, "via": key} for it in vi[key] if it["entry_id"] not in have)
             for normalized, text, entry_id in db.execute(select(LexicalForm.normalized_form, LexicalForm.form_text,
                                                                 LexicalForm.entry_id)):
                 ede[normalized].extend({**it, "variant": text} for it in by_entry[entry_id])
@@ -66,13 +85,13 @@ term_index = _TermIndex()
 def lookup_terms(db: Session, text: str, source: str) -> list[dict]:
     """Khớp tham lam cụm dài nhất (tối đa 4 từ) theo từ điển của ngôn ngữ nguồn."""
     term_index.ensure(db)
-    index = term_index.ede if source == "ede" else term_index.vi
+    hits_for = term_index.ede.get if source == "ede" else term_index.vi_hits
     tokens = words(text)
     out, i = [], 0
     while i < len(tokens):
         for n in range(min(MAX_NGRAM, len(tokens) - i), 0, -1):
             surface = " ".join(tokens[i:i + n])
-            hits = index.get(search_key(surface))
+            hits = hits_for(search_key(surface))
             if hits or n == 1:
                 senses = (hits or [])[:6]
                 out.append({"term": surface, "senses": senses,
@@ -127,7 +146,9 @@ def search(db: Session, q: str, lang: str = "auto"):
         return stmt.order_by(LexicalEntry.normalized_form)
     by_ede = or_(LexicalEntry.normalized_form.like(like),
                  LexicalEntry.id.in_(select(LexicalForm.entry_id).where(LexicalForm.normalized_form.like(like))))
-    by_vi = LexicalEntry.id.in_(select(LexicalSense.entry_id).where(LexicalSense.definition_vi_key.like(like)))
+    vi_keys = [like] + ([f"%{bare}%"] if (bare := without_classifier(key)) else [])
+    by_vi = LexicalEntry.id.in_(select(LexicalSense.entry_id)
+                                .where(or_(*(LexicalSense.definition_vi_key.like(k) for k in vi_keys))))
     cond = by_ede if lang == "ede" else by_vi if lang == "vi" else or_(by_ede, by_vi)
     # Khớp đúng trước, rồi bắt đầu bằng, rồi chứa; ngắn trước.
     rank = (LexicalEntry.normalized_form != key, ~LexicalEntry.normalized_form.like(f"{key}%"),

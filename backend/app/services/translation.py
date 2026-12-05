@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import logging
 import time
+import uuid
 from dataclasses import asdict, dataclass, field
 
 from sqlalchemy import select
@@ -22,7 +23,7 @@ from ..core.text import nfc, search_key, words
 from ..integrations.gemini import gemini
 from ..integrations.mt import DIRECTIONS, mt
 from ..models import LexicalEntry, LexicalSense, TranslationCorpus
-from .lexicon import lookup_terms, similar_examples
+from .lexicon import lookup_terms, similar_examples, term_index
 
 MAX_LINES = 20
 log = logging.getLogger("hriam.translation")
@@ -64,6 +65,11 @@ def _whole_text_match(db: Session, text: str, source: str) -> tuple[str, str, di
         senses = list(db.scalars(select(LexicalSense).join(LexicalEntry).where(
             LexicalSense.definition_vi_key == key, LexicalSense.status == "verified",
             LexicalEntry.status == "published").order_by(LexicalEntry.normalized_form)))
+        if not senses:  # "chó" khi từ điển ghi "Con chó", "con lợn" khi chỉ ghi "Lợn (heo)", một phần của "Con dâu, con rể"
+            term_index.ensure(db)
+            ids = list(dict.fromkeys(uuid.UUID(i["sense_id"]) for i in term_index.vi_hits(key) if i["status"] == "verified"))
+            found = {s.id: s for s in db.scalars(select(LexicalSense).where(LexicalSense.id.in_(ids)))}
+            senses = [found[i] for i in ids if i in found]
         texts = [s.entry.canonical_form for s in senses]
     if senses:
         first = senses[0].entry
