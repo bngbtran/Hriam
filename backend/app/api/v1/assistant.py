@@ -14,6 +14,7 @@ from ...core.deps import audit, client_key, current_user, notify, optional_user,
 from ...core.errors import AppError, not_found, ok
 from ...models import AgentTurn, AudioClip, ExpertQuestion, Suggestion, User
 from ...schemas.requests import AgentFeedbackIn, AskIn, ExpertAnswerIn, NativeReviewIn, SuggestIn
+from ...integrations.llm import CHOICES, llm
 from ...services import agent, clips, suggestions
 
 router = APIRouter(tags=["assistant"])
@@ -25,9 +26,17 @@ def ask(body: AskIn, request: Request, user: User | None = Depends(optional_user
     ratelimit.check("agent", client_key(request, user))
     if not body.question.strip():
         raise AppError(422, "EMPTY_TEXT", "Hãy nhập câu hỏi.")
-    result = agent.ask(db, user, body.question, body.session_id, body.choice.model_dump() if body.choice else None)
+    result = agent.ask(db, user, body.question, body.session_id, body.choice.model_dump() if body.choice else None,
+                       body.model)
     db.commit()
     return ok(result)
+
+
+@router.get("/assistant/models")
+def models():
+    """Mô hình nào dùng được cho trợ lý, để giao diện bật/tắt nút chọn Gemini ↔ Hriăm."""
+    found = {name: llm.status(name) for name in CHOICES}
+    return ok({"default": next((n for n in CHOICES if found[n]["available"]), None), **found})
 
 
 @router.get("/assistant/sessions")

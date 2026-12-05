@@ -12,10 +12,17 @@ interface Turn {
   trace_id: string; session_id: string; question: string; answer: string; route: string; speak: string | null; score: number | null;
   entries: { ede: string; vi: string; entry_id: string | null }[]; senses: Sense[];
   translation: { source_text: string; text: string; source: string; target: string; machine: boolean; notes: string[] } | null;
+  router: string; model?: { choice: Model | null; used: string | null; failed: boolean } | null;
 }
 interface Choice { trace_id: string; at: number; index: number }
 interface Sent { question: string; choice?: Choice }
 interface Chat { session_id: string; title: string }
+type Model = "gemini" | "hriam";
+interface ModelState { available: boolean; model: string | null; reason: string | null }
+interface Models { default: Model | null; gemini: ModelState; hriam: ModelState }
+
+const MODEL_KEY = "hriam.assistant-model";
+const MODEL_NAMES: Record<Model, string> = { gemini: "Gemini", hriam: "Mô hình Hriăm" };
 
 const SAMPLES = ["ba tiếng Ê Đê là gì?", "dịch: Ba mua ba con bò", "êsei nghĩa là gì?", "luyện đọc từ adiê"];
 // Khách không có danh sách trên máy chủ: trình duyệt tự nhớ mã các cuộc trò chuyện
@@ -41,6 +48,18 @@ export function AssistantPage() {
   const end = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
 
+  const models = useQuery({ queryKey: ["assistant-models"], queryFn: () => api.get<Models>("/assistant/models"), staleTime: 30_000 });
+  const [chosen, setChosen] = useState<Model | null>(() => {
+    try { const v = localStorage.getItem(MODEL_KEY); return v === "gemini" || v === "hriam" ? v : null; } catch { return null; }
+  });
+  // đã chọn mà mô hình đó đang không chạy thì dùng mô hình mặc định, nhưng vẫn nhớ lựa chọn cho lần sau
+  const model: Model | null = chosen && models.data?.[chosen].available ? chosen : models.data?.default ?? null;
+  function pick(m: Model) {
+    setChosen(m);
+    try { localStorage.setItem(MODEL_KEY, m); } catch { /* chế độ riêng tư: bỏ qua */ }
+    box.current?.focus();
+  }
+
   const mine = useQuery({ queryKey: ["chats", user?.id], enabled: !!user, queryFn: () => api.get<Chat[]>("/assistant/sessions") });
   const chats = user ? mine.data ?? [] : guests;
   const history = useQuery({
@@ -60,7 +79,7 @@ export function AssistantPage() {
   }, [text]);
 
   const ask = useMutation({
-    mutationFn: (m: Sent & { from?: string }) => api.post<Turn>("/assistant/ask", { question: m.question, choice: m.choice, session_id: m.from }),
+    mutationFn: (m: Sent & { from?: string; model?: Model | null }) => api.post<Turn>("/assistant/ask", { question: m.question, choice: m.choice, session_id: m.from, model: m.model ?? undefined }),
     onSuccess: (turn, m) => {
       if (current.current === m.from) { // người dùng chưa mở cuộc trò chuyện khác
         shown.current = turn.session_id;
@@ -89,7 +108,7 @@ export function AssistantPage() {
     if (!question || ask.isPending) return;
     setWaiting(question);
     if (!m.choice) setText("");
-    ask.mutate({ ...m, question, from: session });
+    ask.mutate({ ...m, question, from: session, model });
     box.current?.focus();
   }
   function open(id?: string) {
@@ -147,6 +166,7 @@ export function AssistantPage() {
         </div>
         <div className="composer">
           <ErrorBox error={ask.error ?? vote.error ?? history.error} />
+          {models.data && <ModelSwitch models={models.data} model={model} onPick={pick} />}
           <form className="chat-form" onSubmit={(e) => { e.preventDefault(); send({ question: text }); }}>
             <label className="sr-only" htmlFor="ask">Tin nhắn</label>
             <textarea id="ask" ref={box} rows={1} value={text} maxLength={1000} onChange={(e) => setText(e.target.value)} onKeyDown={onKey}
@@ -200,6 +220,7 @@ function Answer({ turn, last, busy, onChoose, onVote, voting }: {
       {turn.entries.length > 0 && <p className="small muted">Nguồn: {turn.entries.map((e, i) => (
         <span key={`${e.ede}-${i}`}>{i > 0 && ", "}{e.entry_id ? <Link to={`/dictionary/${e.entry_id}`} lang="rad">{e.ede}</Link>
           : "câu ví dụ trong từ điển"}</span>))}</p>}
+      <ModelUsed turn={turn} />
       <p className="reply-tools">
         <button type="button" className="icon" onClick={copy} aria-label="Sao chép" title="Sao chép">{copied ? "✓" : "⧉"}</button>
         {([[true, "👍", "Câu trả lời hữu ích"], [false, "👎", "Câu trả lời chưa đúng"]] as const).map(([helpful, icon, label]) => (
@@ -209,4 +230,33 @@ function Answer({ turn, last, busy, onChoose, onVote, voting }: {
       </p>
     </div>
   );
+}
+
+function ModelSwitch({ models, model, onPick }: { models: Models; model: Model | null; onPick: (m: Model) => void }) {
+  const down = (["gemini", "hriam"] as const).filter((m) => !models[m].available);
+  return (
+    <div className="engine-switch assistant-model" role="group" aria-label="Mô hình trả lời" aria-describedby="model-note">
+      <span className="engine-label">Trả lời bằng</span>
+      {(["gemini", "hriam"] as const).map((m) => (
+        <button type="button" key={m} aria-pressed={model === m} className={model === m ? "on" : ""} disabled={!models[m].available}
+          title={models[m].reason ?? models[m].model ?? undefined} onClick={() => onPick(m)}>{MODEL_NAMES[m]}</button>
+      ))}
+      <span className="engine-note" id="model-note">
+        {model === "gemini" ? "Câu hỏi của bạn được gửi tới Google (Gemini) để hiểu ý. Chữ Ê Đê vẫn chỉ lấy từ từ điển."
+          : model === "hriam" ? "Chạy trên máy chủ dự án, không gửi câu hỏi ra ngoài."
+            : "Chưa có mô hình nào chạy: trợ lý trả lời bằng bộ luật, không gửi câu hỏi ra ngoài."}
+        {down.map((m) => <span key={m} className="model-down"> {MODEL_NAMES[m]} chưa dùng được: {models[m].reason}</span>)}
+      </span>
+    </div>
+  );
+}
+
+function ModelUsed({ turn }: { turn: Turn }) {
+  const m = turn.model;
+  if (!m) return null; // câu trả lời cũ, từ trước khi có nút chọn mô hình
+  const name = m.choice ? MODEL_NAMES[m.choice] : "LLM";
+  const text = m.used ? `Trả lời bằng ${name} (${m.used})`
+    : turn.router === "choice" ? "Theo nghĩa bạn chọn, không cần mô hình"
+      : m.failed ? `${name} không phản hồi nên trả lời bằng bộ luật` : "Trả lời bằng bộ luật";
+  return <p className="model-used muted small">{text}</p>;
 }

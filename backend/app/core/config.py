@@ -82,6 +82,10 @@ class Settings:
     llm_model: str = _env("LLM_MODEL", "")
     llm_fallback_model: str = _env("LLM_FALLBACK_MODEL", "")  # cùng nhà cung cấp, dùng khi mô hình chính quá tải hoặc hết hạn mức
     llm_timeout_s: float = float(_env("LLM_TIMEOUT_S", "20"))
+    # Mô hình Hriăm cho trợ lý: máy chủ tương thích OpenAI chạy trong dự án (vd. llama-server). Trống = không có
+    hriam_llm_url: str = _env("HRIAM_LLM_URL", "")
+    hriam_llm_model: str = _env("HRIAM_LLM_MODEL", "hriam")
+    hriam_llm_timeout_s: float = float(_env("HRIAM_LLM_TIMEOUT_S", "120"))  # chạy trên CPU nên chậm hơn nhiều
     # Langfuse tự host (tuỳ chọn): để trống thì chỉ lưu truy vết trong bảng agent_turns
     langfuse_host: str = _env("LANGFUSE_HOST", "")
     langfuse_public_key: str = _env("LANGFUSE_PUBLIC_KEY", "")

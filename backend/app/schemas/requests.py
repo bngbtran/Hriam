@@ -227,6 +227,7 @@ class AskIn(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
     session_id: str | None = Field(default=None, pattern=r"^[0-9a-fA-F-]{36}$")
     choice: SenseChoiceIn | None = None
+    model: Literal["gemini", "hriam"] | None = None  # trống: mô hình mặc định của máy chủ
 
 
 class AgentFeedbackIn(BaseModel):

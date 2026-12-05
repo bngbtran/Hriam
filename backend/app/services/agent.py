@@ -23,7 +23,7 @@ from ..core.ede_alphabet import graphemes
 from ..core.errors import AppError, not_found
 from ..core.metrics import AGENT, FEEDBACK, GUARDRAIL
 from ..core.text import WORD, guess_language, nfc, search_key, words
-from ..integrations.llm import LlmError, llm
+from ..integrations.llm import CALLS, CHOICE, LlmError, llm
 from ..integrations.mt import mt
 from ..models import AgentTurn, ExpertQuestion, User
 from . import guardrails, senses, translation
@@ -495,13 +495,15 @@ def _payload(turn: AgentTurn) -> dict[str, Any]:
     return {"trace_id": turn.trace_id, "session_id": turn.session_id, "question": turn.question, "answer": turn.answer,
             "route": turn.route, "router": turn.router, "entries": data.get("entries") or [], "speak": data.get("speak"),
             "ticket_id": data.get("ticket_id"), "translation": data.get("translation"), "latency_ms": turn.latency_ms,
+            "model": data.get("model"),
             "score": turn.score, "senses": [
                 {"word": s["word"], "pick": s["pick"], "options": [
                     {"meaning": o["meaning"], "ede": ", ".join(dict.fromkeys(e["ede"] for e in o["entries"])) or None}
                     for o in s["options"]]} for s in data.get("senses") or []]}
 
 
-def ask(db: Session, user: User | None, question: str, session_id: str | None, choice: dict | None = None) -> dict[str, Any]:
+def ask(db: Session, user: User | None, question: str, session_id: str | None, choice: dict | None = None,
+        model: str | None = None) -> dict[str, Any]:
     question = nfc(question).strip()
     session_id = session_id or str(uuid.uuid4())
     owner = user.id if user else None
@@ -516,10 +518,19 @@ def ask(db: Session, user: User | None, question: str, session_id: str | None, c
             raise AppError(409, "CHOICE_EXPIRED", "Lựa chọn này không còn dùng được. Bạn gửi lại câu hỏi giúp mình.")
         question = options[choice["index"]]["meaning"]
     trace = tracing.Trace("assistant", str(owner) if owner else None, session_id)
-    state = _build(db, user, trace).invoke({"question": question, "history": _history(past), "last": last, "choice": choice})
+    calls: list = []
+    tokens = CHOICE.set(model), CALLS.set(calls)
+    try:
+        state = _build(db, user, trace).invoke({"question": question, "history": _history(past), "last": last, "choice": choice})
+    finally:
+        CHOICE.reset(tokens[0])
+        CALLS.reset(tokens[1])
     tools = state["route"] not in ("general", "escalate")
     data = {"entries": state.get("entries") or [], "speak": state.get("speak"), "ticket_id": state.get("ticket_id"),
             "translation": state.get("translation"), "senses": state.get("senses") or [],
+            # mô hình đã trả lời; used trống là bộ luật trả lời, failed là mô hình đã chọn không phản hồi
+            "model": {"choice": model, "used": next((m for m, good in reversed(calls) if good), None),
+                      "failed": any(not good for _, good in calls)},
             "task": {"route": last["task"]["route"] if state["router"] == "choice" else str(state["asked_route"]).replace("repeat", "translate"),
                      "term": state["term"], "source": state["source"]} if tools else None}
     turn = AgentTurn(trace_id=trace.id, session_id=session_id, user_id=owner, question=question, answer=state["answer"],
